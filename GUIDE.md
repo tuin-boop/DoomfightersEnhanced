@@ -90,7 +90,20 @@ Each successful Crucible activation adds one point to KAME, regardless of how ma
 
 Doomguy braces in place and gathers energy for 8.24 seconds. Aim with the mouse or camera stick. Keep steering as the beam fires until 14.09 seconds. The explosion stays at the final impact point and fades out by 17.28 seconds. Incoming damage is reduced by 95% for the entire sequence, including the fade. Fractional damage carries over between hits.
 
-The beam reaches 2,048 units and hits for 260 damage every four ticks within 94 units of impact. The final explosion hits for 3,500 damage within 1,248 units. The beam stops at walls. The final explosion passes through walls. Both spare allies. Combat shaders controls the screen effects. Cinematic cameras controls the charge orbit and explosion pullback.
+Damage scales with the living enemy count when you activate the attack. It stays fixed as enemies die or spawn. Power changes smoothly between the following values.
+
+| Living enemies | Power | Beam per hit | Blast at center |
+| --- | --- | --- | --- |
+| 0–25 | 15% | 39 | 525 |
+| 50 | 20% | 52 | 700 |
+| 100 | 30% | 78 | 1,050 |
+| 250 | 40% | 104 | 1,400 |
+| 500 | 50% | 130 | 1,750 |
+| 1,000 | 65% | 169 | 2,275 |
+| 2,500 | 80% | 208 | 2,800 |
+| 5,000+ | 100% | 260 | 3,500 |
+
+The beam reaches 2,048 units and hits every four ticks within 94 units of impact. It stops at walls. The blast deals 100% of its scaled damage at the center, 65% halfway out and 30% at the 1,248-unit edge. Walls between the blast and an enemy halve that damage again. Both attacks spare allies. Combat shaders controls the screen effects. Cinematic cameras controls the charge orbit and explosion pullback.
 
 ### Charged jump
 

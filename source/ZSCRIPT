@@ -1197,6 +1197,7 @@ class DFCombat : EventHandler
         p.TakeInventory("DFWaveCharge",p.CountInv("DFWaveCharge"));
         p.SetStateLabel("DFWaveCoil");
         p.A_StartSound("DFKame",CHAN_WEAPON,0,1.,ATTN_NONE);
+        cam.wavePower=DFEView.powerForCrowd(DFCombat(EventHandler.Find("DFCombat")).liveEnemies);
         cam.waveAge=1;
         return 1;
     }

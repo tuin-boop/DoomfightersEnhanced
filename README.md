@@ -6,6 +6,10 @@ A third-person beat 'em up for Doom II. Chain punches, sweep a crowd with a kick
 
 ![Doom Fighters Enhanced](source/TITLEPIC.png)
 
+## Balance update in v0.2.1
+
+Kamehameha now scales from 15% power on maps with up to 25 living enemies to full power at 5,000. The enemy count is taken when charging begins. The blast weakens with distance, and walls halve the remaining damage. See the [damage table](GUIDE.md#kamehameha).
+
 ## New in v0.2.0
 
 - Press **Q** to dash into a group and stun enemies for two seconds. Blast Dash recharges in eight seconds.

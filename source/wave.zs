@@ -1,5 +1,20 @@
     // 35 Hz timeline for the supplied 17.28 second recording.
     int waveAge,waveEarned;
+    double wavePower;
+    // Interpolate between balance points once, before the charge starts.
+    static double powerForCrowd(int living)
+    {
+        static const int counts[]={25,50,100,250,500,1000,2500,5000};
+        static const int percent[]={15,20,30,40,50,65,80,100};
+        if(living<=counts[0]) return .15;
+        for(int i=1;i<8;i++)
+        {
+            if(living>counts[i]) continue;
+            double f=double(living-counts[i-1])/(counts[i]-counts[i-1]);
+            return (percent[i-1]+f*(percent[i]-percent[i-1]))*.01;
+        }
+        return 1.;
+    }
     Vector3 waveImpact;
     Array<Actor> waveNodes;
     void waveNode(int i,Vector3 where,double diameter,double opacity)
@@ -64,6 +79,8 @@
     void waveDamage(Actor p,Vector3 center,double radius,int amount,bool throughWalls=false)
     {
         Array<Actor> victims;
+        Array<int> damage;
+        Actor impact=waveNodes.Size()>1 ? waveNodes[1] : null;
         BlockThingsIterator it=BlockThingsIterator.CreateFromPos(center.x,center.y,center.z-radius,2*radius,radius+128,true);
         while(it.Next())
         {
@@ -72,18 +89,23 @@
                m.species=='Player' || m.health<=0 || m.bInvulnerable) continue;
             Vector3 delta=m.pos-center;
             delta.z=clamp(0.,delta.z,delta.z+m.height);
-            if(delta.Length()>radius+m.radius) continue;
-            if(!throughWalls)
+            double distance=delta.Length();
+            if(distance>radius+m.radius) continue;
+            double scaled=amount*wavePower;
+            if(throughWalls)
             {
-                if(!p.CheckSight(m)) continue;
-                if(waveNodes.Size()>1 && waveNodes[1] && !waveNodes[1].CheckSight(m)) continue;
+                scaled*=1.-.70*min(1.,distance/radius);
+                // Cover is measured from the detonation, even around a corner from Doomguy.
+                if(impact && !impact.CheckSight(m,SF_IGNOREVISIBILITY)) scaled*=.5;
             }
+            else if(!p.CheckSight(m) || (impact && !impact.CheckSight(m))) continue;
             victims.Push(m);
+            damage.Push(int(scaled+.5));
         }
         for(int i=0;i<victims.Size();i++)
         {
             Actor enemy=victims[i];
-            if(enemy && enemy.health>0) enemy.DamageMobj(p,p,amount,'DFWave');
+            if(enemy && enemy.health>0) enemy.DamageMobj(p,p,damage[i],'DFWave');
         }
     }
     // Stop at geometry, ignore allies, and find the first monster inside the beam.
