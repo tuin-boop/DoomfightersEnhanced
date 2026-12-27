@@ -15,11 +15,6 @@ StatusBar FullScreen, FullScreenOffsets, forcescaled {
         DrawBar "DFWPN", "DFOFF", DFPower, Horizontal, interpolate(15), 100, 38;
         InInventory DFChoice, 8 { DrawString SMALLFONT, LightBlue, "BFG", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 7 { DrawString SMALLFONT, LightBlue, "Plasma", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 6 { DrawString SMALLFONT, LightBlue, "Rocket", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 5 { DrawString SMALLFONT, LightBlue, "Chain", 74, 38, 0, alignment(center); } Else { DrawString SMALLFONT, Grey, "Gun", 74, 38, 0, alignment(center); } } } }
         }
-        InInventory DFCharge,60 {
-            DrawImage "DFREADY", 51, 53;
-            InInventory DFSwordReady { DrawString SMALLFONT, Orange, "Crucible Ready", 115, 59, 0, alignment(center); }
-            Else { DrawString SMALLFONT, Gold, "Finisher Ready", 115, 59, 0, alignment(center); }
-        }
 		InInventory TargetIsZombieman {
 			DrawImage "DFTARGET", -180, 8;
 			DrawBar "HP_BAR07", "HP_BAR01", ZombiemanHealth, Horizontal, reverse|interpolate(5),-176, 27;
@@ -211,7 +206,7 @@ StatusBar normal, forcescaled {
 		InInventory CrucibleEquipped { DrawString SMALLFONT, Grey, "Weapon", 108, 190, 0, alignment(center); }
         Else {
         DrawBar "DCWPN", "DCOFF", DFPower, Horizontal, interpolate(15), 85, 183;
-        InInventory DFSwordReady { DrawString CONSOLEFONT, Orange, "Sword", 108, 189, 0, alignment(center); } Else InInventory DFCharge,60 { DrawString CONSOLEFONT, GOLD, "Ready", 108, 189, 0, alignment(center); }
+
         InInventory DFChoice, 8 { DrawString CONSOLEFONT, LightBlue, "BFG", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 7 { DrawString CONSOLEFONT, LightBlue, "PLASMA", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 6 { DrawString CONSOLEFONT, LightBlue, "ROCKET", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 5 { DrawString CONSOLEFONT, LightBlue, "CHAIN", 108, 173, 0, alignment(center); } Else { DrawString CONSOLEFONT, Grey, "Weapon", 108, 173, 0, alignment(center); } } } }
 
         }

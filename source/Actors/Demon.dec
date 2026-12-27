@@ -288,7 +288,7 @@ ACTOR DemonBite : FastProjectile {
 		TNT1 A 1
 		Stop
 	XDeath:
-		TNT1 A 1 A_GiveToTarget("DamageFlash",1)
+		TNT1 A 1
 		Stop
 	}
 }

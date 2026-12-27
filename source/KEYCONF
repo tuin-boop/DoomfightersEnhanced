@@ -1,5 +1,8 @@
 CLEARPLAYERCLASSES
 ADDPLAYERCLASS DoomguyPlayer
+alias dfill "pukename DFFillBars"
+defaultbind k "pukename DFKame"
+defaultbind b "pukename DFCrucible"
 defaultbind v "pukename DFChaingun"
 defaultbind DPadUp "pukename DFChaingun"
 defaultbind g "+user3"

@@ -6,6 +6,15 @@ A third-person beat 'em up for Doom II. Chain punches, sweep a crowd with a kick
 
 ![Doom Fighters Enhanced](source/TITLEPIC.png)
 
+## New in v0.2.0
+
+- Press **Q** to dash into a group and stun enemies for two seconds. Blast Dash recharges in eight seconds.
+- Hold **G** or **R** to chain up to three saved Throws or Flurries. Finisher auto-walk has its own setting and starts enabled.
+- Earn the **Crucible** with ten finisher kills. Use it three times to unlock a steerable **Kamehameha**.
+- Hold **Space** for a charged jump, spin through a crowd with **C**, or aim a barrel throw with the new trajectory guide.
+
+![Blast Dash in action](showcase/Blast-dash.png)
+
 ## Play
 
 1. Install UZDoom and supply your own Doom II IWAD (`DOOM2.WAD`). This single-player build was tested with UZDoom 5.0.3 and OpenGL.
@@ -21,6 +30,8 @@ With the files in the same folder on Windows, run
 The original practice maps are available with `map TEST1` and `map TEST2` in the console. Multiplayer is untested.
 
 ## Controls
+
+The [first-run tutorial](showcase/Fighter-training.png) shows your current bindings. Replay it under **Fighter Options → Tutorial**. Manual lock-on and target cycling have been removed.
 
 See the [controls and gameplay guide](GUIDE.md) for all moves. Remap actions under **Fighter Options → Controls**. Running `exec controls.cfg` in the console applies the [optional preset](controls.cfg) and replaces the listed bindings.
 

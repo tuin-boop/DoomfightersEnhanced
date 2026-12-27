@@ -295,7 +295,7 @@ ACTOR NewImpBall : DoomImpBall {
     Death:
    XDeath:
 	    TNT1 A 0
-		TNT1 A 1 A_GiveToTarget("DamageFlash",1)
+		TNT1 A 1
 	    TNT1 A 0 A_SpawnItemEx("OrangeParticleSpawner", 0, 0, 0, 0, 0, 0, 0, 128)
 		TNT1 AAA 0 A_CustomMissile("Kaboom9", 0, 0, random(0,360), 2, random(0,360))
 		TNT1 AAA 0 A_CustomMissile("SmokeFX4", 0, 0, random(0,360), 2, random(0,360))

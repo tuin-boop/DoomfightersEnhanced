@@ -50,9 +50,8 @@
         {
             Actor m=it.thing;
             if(!eligible(p,m) || m.bInvulnerable || p.Distance3D(m)>256 || !p.CheckSight(m)) continue;
-            if(tracer && tracer!=m) continue;
             double offset=abs(deltaangle(angle,p.AngleTo(m)));
-            if(!tracer && (autoAim ? offset>55 : !aimedAt(p,m))) continue;
+            if(autoAim ? offset>55 : !aimedAt(p,m)) continue;
             // Only mobile enemies with a supported grab animation. Ignore point-blank
             // targets so a nearby imp cannot prevent a cast to a higher ledge.
             if(!m.FindState("DFCaughtThrow") || m.bBoss || m.bDormant) continue;

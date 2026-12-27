@@ -17,7 +17,14 @@
     }
     override void WorldThingDied(WorldEvent e)
     {
-        if(enemyKind(e.Thing)) liveEnemies=max(0,liveEnemies-1);
+        if(!enemyKind(e.Thing)) return;
+        liveEnemies=max(0,liveEnemies-1);
+        Actor killer=e.DamageSource;
+        if(!killer) killer=e.Thing.target;
+        if(!killer || !killer.player) return;
+        DFEView cam=DFEView(killer.player.camera);
+        if(cam && cam.spinReady>level.time)
+            cam.spinReady=max(level.time,cam.spinReady-35);
     }
     override void WorldThingRevived(WorldEvent e)
     {

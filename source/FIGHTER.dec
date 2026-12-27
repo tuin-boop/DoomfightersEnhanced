@@ -33,7 +33,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_TakeInventory("JumpAttack1",1)
 		TNT1 A 0 A_TakeInventory("JumpAttack2",1)
 	    TNT1 A 0 A_TakeInventory("ThrowAction",1)
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("cantAttack",1,"NoReady")
@@ -44,7 +46,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -62,7 +66,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_TakeInventory("isJumping",1)
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -79,7 +85,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -94,7 +102,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -109,7 +119,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -124,7 +136,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -139,7 +153,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -154,7 +170,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -169,7 +187,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -184,7 +204,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -199,7 +221,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -214,7 +238,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -229,7 +255,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -244,7 +272,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -259,7 +289,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -274,7 +306,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -289,7 +323,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -304,7 +340,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -319,7 +357,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -334,7 +374,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -350,7 +392,9 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_Jump(256,"Falling")
 		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
 		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
-		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+		TNT1 A 0 A_JumpIfInventory("DFWaveRequest",1,"DFWaveStart")
+        TNT1 A 0 A_JumpIfInventory("DFBladeRequest",1,"DFBlade")
+        TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
         TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
         TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
 		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
@@ -374,7 +418,15 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
         TNT1 A 0 A_ChangeFlag(NOPAIN,FALSE)
         Goto Ready
     Jump:
-		TNT1 A 0 ThrustThingZ(0,40,0,0)
+        TNT1 A 0 A_GiveInventory("DFJumpSpent",1)
+        TNT1 A 0 A_TakeInventory("PlayerJump",1)
+        TNT1 A 0 ACS_NamedExecuteWithResult("DFWindup",1)
+    DFCharging:
+        DMG1 Q 1
+        TNT1 A 0 A_JumpIf(CallACS("DFWindup",0)==0,"DFCharging")
+        TNT1 A 0 A_JumpIfInventory("isJumping",1,"DFLeap")
+        Goto Falling
+    DFLeap:
 		TNT1 A 0 A_PlaySound("Jump")
 		TNT1 A 0 A_GiveInventory("isJumping",1)
 		DMG1 Q 1 A_WeaponReady
@@ -391,7 +443,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_GiveInventory("isFalling",1)
 	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",4)
 		DMG1 ] 1 A_WeaponReady
-		DMG1 ] 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-1,"Landing")
+		DMG1 ] 1 A_CheckFloor("Landing")
 		Goto Falling+3
 	Landing:
 		DMG2 A 1 A_TakeInventory("isFalling",1)
@@ -819,12 +871,14 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
         DMGS BCD 1 A_Recoil(-8)
         Goto DFImpact
     DFAimedDash:
-        DMGS BCD 1 ACS_NamedExecuteWithResult("DFDash",1)
-        TNT1 A 0 A_JumpIf(CallACS("DFDash",2),1)
+        DMGS BBCCDD 1 ACS_NamedExecuteWithResult("DFDash",1)
+        TNT1 A 0 ACS_NamedExecuteWithResult("DFDash",2)
+        Goto DFImpactRecover
     DFImpact:
 		TNT1 A 0 A_SpawnItemEx("BodyCheckFX",0,0,0,2,0,0,0,SXF_NOCHECKPOSITION)
 		TNT1 A 0 A_FireCustomMissile("BodyCheckAttack",0,0,0,0,0)
-		DMGS EEE 2 A_Stop
+		DFImpactRecover:
+        DMGS EEE 2 A_Stop
 		TNT1 A 0 A_GiveInventory("Attack10",1)
 		TNT1 A 0 A_GiveInventory("Attack6",1)
 		TNT1 A 0 A_TakeInventory("cantAttack",1)
@@ -834,36 +888,42 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		Goto Ready
     DFHurricaneStart:
         TNT1 A 0 A_TakeInventory("DFKickRequest",1)
-        TNT1 A 0 A_JumpIfHealthLower(11,"Ready")
     DesperateAttack:
-		TNT1 A 0 A_Stop
-		TNT1 A 0 A_JumpIfHealthLower(11,"Attack1")
-		TNT1 A 0 A_JumpIf(CallACS("DFSpin",0),1)
-		DMGS A 1 A_PlaySound("Special")
-		TNT1 A 0 A_GiveInventory("cantAttack",1)
-		TNT1 A 0 A_GiveInventory("DesperateAttackAction",1)
-		TNT1 A 0 A_GiveInventory("PowerTimeFreezer",1)
-		TNT1 A 0 A_SpawnItemEx("SpecialFX",0,0,32,0,0,0,0,SXF_NOCHECKPOSITION)
-		DMGU A 1 ACS_NamedExecuteWithResult("PlayerStates",62)
-	    DMGU B 1
-	    DMGU C 12 
-		TNT1 A 0 A_TakeInventory("PowerTimeFreezer",1)
-		TNT1 A 0 Radius_Quake(4,8,0,24,0)
-		DMGU DEFG 1 
-		TNT1 A 0 A_PlaySound("SpecialKick",5)
-		TNT1 A 0 A_SpawnItemEx("SpecialKickFX",0,0,40,2,0,0,0,SXF_NOCHECKPOSITION)
-		TNT1 A 0 A_JumpIf(CallACS("DFSpin",1),1)
-		DMGU HI 2
-		TNT1 A 0 A_SpawnItemEx("SpecialKickFX",0,0,40,2,0,0,90,SXF_NOCHECKPOSITION)
-		DMGU JK 2
-		TNT1 A 0 A_SpawnItemEx("SpecialKickFX",0,0,40,2,0,0,180,SXF_NOCHECKPOSITION)
-		DMGU LM 2
-		TNT1 A 0 A_SpawnItemEx("SpecialKickFX",0,0,40,2,0,0,270,SXF_NOCHECKPOSITION)
-		DMGU NOPQRST 1
-		TNT1 A 0 A_TakeInventory("DesperateAttackAction",1)
-		TNT1 A 0 A_TakeInventory("cantAttack",1)
-		Goto Ready
+        TNT1 A 0 A_JumpIf(CallACS("DFSpin",0)==0,"DFSpinEnd")
+        TNT1 A 0 A_Stop
+        TNT1 A 0 A_GiveInventory("cantAttack",1)
+        TNT1 A 0 A_GiveInventory("DesperateAttackAction",1)
+        TNT1 A 0 A_PlaySound("Special")
+        DMGU A 1 ACS_NamedExecuteWithResult("PlayerStates",62)
+        DMGU B 1
+        DMGU C 11
+        DMGU DEFG 2
+        TNT1 A 0 A_PlaySound("SpecialKick",5)
+        TNT1 A 0 ACS_NamedExecuteWithResult("DFSpin",1)
+        DMGU HIJK 3
+        TNT1 A 0 A_PlaySound("SpecialKick",5)
+        TNT1 A 0 ACS_NamedExecuteWithResult("DFSpin",1)
+        DMGU HIJK 3
+        TNT1 A 0 A_PlaySound("SpecialKick",5)
+        TNT1 A 0 ACS_NamedExecuteWithResult("DFSpin",1)
+        DMGU HIJK 3
+        TNT1 A 0 A_PlaySound("SpecialKick",5)
+        TNT1 A 0 ACS_NamedExecuteWithResult("DFSpin",1)
+        DMGU HIJK 3
+        TNT1 A 0 A_PlaySound("SpecialKick",5)
+        TNT1 A 0 ACS_NamedExecuteWithResult("DFSpin",1)
+        DMGU HIJK 3
+        TNT1 A 0 A_PlaySound("SpecialKick",5)
+        TNT1 A 0 ACS_NamedExecuteWithResult("DFSpin",2)
+        TNT1 A 0 Radius_Quake(3,5,0,24,0)
+        DMGU HIJKLMNO 3
+        DMGU PQRST 1
+    DFSpinEnd:
+        TNT1 A 0 A_TakeInventory("DesperateAttackAction",1)
+        TNT1 A 0 A_TakeInventory("cantAttack",1)
+        Goto Ready
 	Grapple:
+        TNT1 A 0 A_JumpIf(CallACS("DFGrabBarrel"),"ExplosiveBarrelPickup")
         TNT1 A 0 A_JumpIf(CallACS("DFSpend",0)==1,"GrappleThrow")
 		TNT1 A 0 A_TakeInventory("GrappleAction",1)
 		TNT1 A 0 A_TakeInventory("GrapplingZombieman",1)
@@ -895,9 +955,25 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_TakeInventory("GrappleAction",1)
 		TNT1 A 0 A_TakeInventory("cantAttack",1)
 		Goto Ready
+    DFWaveStart:
+        TNT1 A 0 A_TakeInventory("DFWaveRequest",1)
+        TNT1 A 0 A_JumpIf(CallACS("DFWaveBegin")==0,"Ready")
+        TNT1 A 0 A_GiveInventory("cantAttack",1)
+        TNT1 A 0 A_ChangeFlag(NOPAIN,TRUE)
+    DFWaveWait:
+        TNT1 A 1
+        TNT1 A 0 A_JumpIfInventory("DFWaveGuard",1,"DFWaveWait")
+        TNT1 A 0 A_TakeInventory("cantAttack",1)
+        TNT1 A 0 A_ChangeFlag(NOPAIN,FALSE)
+        Goto Ready
+    DFBlade:
+        TNT1 A 0 A_TakeInventory("DFBladeRequest",1)
+        TNT1 A 0 A_JumpIf(CallACS("DFSpend",2)==0,"Ready")
+        Goto DFSlashStart
     DFRapid:
         TNT1 A 0 A_TakeInventory("DFFlurryRequest",1)
         TNT1 A 0 A_JumpIf(CallACS("DFSpend",1)==0,"Ready")
+    DFSlashStart:
         TNT1 A 0 A_ChangeFlag(NOPAIN,TRUE)
     DFRapidWait:
         TNT1 A 1
@@ -1175,6 +1251,8 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_TakeInventory("cantAttack",1)
 		Goto Ready
 	ExplosiveBarrelPickup:
+        TNT1 A 0 A_TakeInventory("GrappleAction",1)
+        TNT1 A 0 A_TakeInventory("ThrowAction",1)
 		TNT1 A 0 A_GiveInventory("cantAttack",1)
 	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",21)
 		DMG9 ABCDEFGHIJ 2
@@ -1194,6 +1272,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 	ExplosiveBarrelReady:
 	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",22)
 		TNT1 A 0 A_TakeInventory("isJumping",1)
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 K 1 A_WeaponReady
 		DMG9 K 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,1)
 		Goto ExplosiveBarrelFalling
@@ -1210,6 +1289,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 Q 1 A_WeaponReady
 		DMG9 Q 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1217,6 +1297,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 Q 1 A_WeaponReady
 		DMG9 Q 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1224,6 +1305,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 R 1 A_WeaponReady
 		DMG9 R 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1231,6 +1313,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 R 1 A_WeaponReady
 		DMG9 R 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1238,6 +1321,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 S 1 A_WeaponReady
 		DMG9 S 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1245,6 +1329,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 S 1 A_WeaponReady
 		DMG9 S 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1252,6 +1337,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 T 1 A_WeaponReady
 		DMG9 T 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1259,6 +1345,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 T 1 A_WeaponReady
 		DMG9 T 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1266,6 +1353,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 U 1 A_WeaponReady
 		DMG9 U 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1273,6 +1361,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 U 1 A_WeaponReady
 		DMG9 U 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1280,6 +1369,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 V 1 A_WeaponReady
 		DMG9 V 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1287,6 +1377,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 V 1 A_WeaponReady
 		DMG9 V 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1294,6 +1385,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 W 1 A_WeaponReady
 		DMG9 W 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1301,6 +1393,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 W 1 A_WeaponReady
 		DMG9 W 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1308,6 +1401,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 X 1 A_WeaponReady
 		DMG9 X 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1315,6 +1409,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 X 1 A_WeaponReady
 		DMG9 X 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1322,6 +1417,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 Y 1 A_WeaponReady
 		DMG9 Y 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1329,6 +1425,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 Y 1 A_WeaponReady
 		DMG9 Y 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1336,6 +1433,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 Z 1 A_WeaponReady
 		DMG9 Z 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
@@ -1343,6 +1441,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
 		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
 		Goto ExplosiveBarrelReady
+        TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"ExplosiveBarrelThrow")
 		DMG9 Z 1 A_WeaponReady
 		DMG9 Z 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,"ExplosiveBarrelRunning")
 		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")		
@@ -1373,16 +1472,18 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		DMGA MNO 2 A_WeaponReady
 		Goto ExplosiveBarrelReady
 	ExplosiveBarrelThrow:
+        TNT1 A 0 A_GiveInventory("DFBarrelWindup",1)
+        TNT1 A 0 A_TakeInventory("ThrowAction",1)
 		TNT1 A 0 A_TakeInventory("ExplosiveBarrelEquipped",1)
 		TNT1 A 0 A_Stop
 	    TNT1 A 0 A_GiveInventory("cantAttack",1)
 		DMGA P 1
-		TNT1 A 0 A_Recoil(-5)
+		TNT1 A 0 A_Stop
 	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",27)
 		DMGA P 1
 		DMGA QRSTUVWX 2
 		TNT1 A 0 A_PlaySound("Throw")
-		TNT1 A 0 A_FireCustomMissile("ExplosiveBarrelThrown",0,0,0,0,0,8)
+		TNT1 A 0 ACS_NamedExecuteWithResult("DFLaunchBarrel")
 		DMGA YZ 2
 	    TNT1 A 0 A_TakeInventory("cantAttack",1)
 		DMGA [ 2
@@ -1390,6 +1491,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		DMGB A 2
 		Goto Ready
 	ExplosiveBarrelThrow2:
+        TNT1 A 0 A_GiveInventory("DFBarrelWindup",1)
 		TNT1 A 0 A_TakeInventory("ExplosiveBarrelEquipped",1)
 	    TNT1 A 0 A_GiveInventory("cantAttack",1)
 		DMGB B 1
@@ -1397,7 +1499,7 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
 		DMGB B 1
 		TNT1 A 0 ThrustThingZ(0,35,0,0)
 		DMGB CDE 2
-		TNT1 A 0 A_FireCustomMissile("ExplosiveBarrelThrown",0,0,0,0,0,8)
+		TNT1 A 0 ACS_NamedExecuteWithResult("DFLaunchBarrel")
 	    TNT1 A 0 A_TakeInventory("cantAttack",1)
 		DMGB FGHIJKL 2
 		Goto Ready

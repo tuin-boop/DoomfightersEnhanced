@@ -212,7 +212,123 @@ def meters(pkg):
         return pixel
     panel('DFDECK',172,44,casing(172,44,(174,126,56)))
     panel('DFTARGET',172,37,casing(172,37,(151,49,29)))
-    panel('DFREADY',128,17,casing(128,17,(240,162,28)))
+    # Manga-style ink slash, speed lines and hand-drawn slanted multipliers.
+    def stack(n):
+        ink=(16,8,26,255)
+        scarlet=(245,37,48,255)
+        gold=(255,194,41,255)
+        white=(255,251,222,255)
+        dots={}
+        def polygon(points,c):
+            for y in range(min(v for _,v in points),max(v for _,v in points)):
+                cuts=sorted(round(x+(y-v)*(b-x)/(w-v)) for (x,v),(b,w) in zip(points,points[1:]+points[:1]) if min(v,w)<=y<max(v,w))
+                for a,b in zip(cuts[::2],cuts[1::2]):
+                    for x in range(a,b): dots[x,y]=c
+        polygon([(1,49),(54,33),(28,32),(132,22),(119,8),(165,19),(209,1),(190,28),(213,29),(191,46),(209,64),(159,60),(164,80),(134,69),(21,84),(55,68),(4,70),(33,58)],ink)
+        polygon([(9,52),(135,25),(129,15),(165,25),(204,6),(176,45),(201,59),(161,53),(161,74),(138,64),(39,79),(66,65),(14,67),(56,55)],scarlet)
+        polygon([(1,55),(184,27),(148,59),(15,74),(41,64),(5,63),(35,57)],ink)
+        polygon([(28,42),(143,20),(90,33)],gold)
+        polygon([(46,76),(146,58),(141,66)],gold)
+        polygon([(39,82),(123,74),(18,87)],scarlet)
+        for y in (22,28,34):
+            polygon([(2,y+7),(88-y,y-1),(66-y,y+4)],scarlet)
+        letters={'F':(31,16,16,30,16,16,16),'I':(7,2,2,2,2,2,7),'N':(17,25,25,21,19,19,17),'S':(31,16,16,31,1,1,31),'H':(17,17,17,31,17,17,17)}
+        x=25
+        for char in 'FINISH':
+            width=3 if char=='I' else 5
+            for j,row in enumerate(letters[char]):
+                for k in range(width):
+                    if row&(1<<(width-k-1)):
+                        for a in range(3):
+                            for b in range(3):
+                                xx=x+3*k+a+5-j
+                                dots[xx,53+3*j+b-xx//7]=white if j<4 else gold
+            x+=3*width+2
+        bg=dots
+        dots={}
+        polygon([(121,33),(132,32),(139,42),(150,29),(162,28),(145,49),(153,63),(141,65),(135,56),(124,68),(111,69),(129,49)],white)
+        digit=[[(164,22),(181,12),(196,10),(183,68),(164,71),(174,32),(161,38)],
+               [(164,22),(176,13),(199,10),(206,18),(202,36),(175,55),(198,51),(195,65),(152,72),(156,53),(187,31),(188,25),(179,26),(176,33),(161,35)],
+               [(164,17),(200,10),(206,17),(202,32),(193,38),(199,43),(195,61),(185,68),(152,73),(156,58),(179,54),(181,46),(166,49),(169,37),(185,34),(187,26),(161,30)]][n-1]
+        polygon(digit,gold)
+        fg=dots
+        dots=bg
+        for radius,dy,col in [(6,4,ink),(5,0,ink),(2,0,white)]:
+            for x,y in fg:
+                for i in range(-radius,radius+1):
+                    for j in range(-radius,radius+1):
+                        if i*i+j*j<=radius*radius:dots[x+i,y+j+dy]=col
+        for (x,y),c in fg.items():
+            dots[x,y]=white if y<30 else gold if y<47 else (255,111,12,255) if y<57 else scarlet
+        for x,y,r in [(155,17,11),(202,47,8),(104,70,6)]:
+            polygon([(x,y-r),(x+2,y-2),(x+r,y),(x+2,y+2),(x,y+r),(x-2,y+2),(x-r,y),(x-2,y-2)],white)
+        panel('DFSTK'+str(n),214,88,lambda x,y:dots.get((x,y),(0,0,0,0)))
+    for n in range(1,4):stack(n)
+
+    # Bottom-right cooldowns use the same metal border and palette as the score deck.
+    def powerdeck(x,y):
+        if 5<=x<=21 and 5<=y<=120 and (y-5)%20<16:
+            v=(y-5)%20
+            u=x-5
+            if min(u,16-u,v,15-v)==0:return (60,58,51,255)
+            if 65<=y<85:
+                if abs(v-8)<=5 and u+abs(v-8) in (8,9,13,14): return (255,216,54,255)
+                if v in (6,8,10) and u<6:return (255,142,8,255)
+            elif y>=105:
+                d=math.hypot(u-8,v-8)
+                if d<=3: return (244,255,255,255)
+                if d<=4.2 or (d<=6.5 and (u==8 or v==8 or abs(u-8)==abs(v-8))):return (43,192,255,255)
+                if d<=5.4:return (32,85,231,255)
+            elif y>=65:
+                if 2<=v<=10 and abs(u+v-16)<=1 and u<=14:
+                    return (255,236,202,255) if u+v<=16 else (255,42,46,255)
+                if 4<=u<=9 and v==u+4: return (255,162,45,255)
+                if 11<=v<=14 and u+v in (16,17): return (201,46,56,255)
+                if 3<=v<=9 and u+v==14: return (202,14,39,255)
+            elif y>=45:
+                if 2<=v<=12 and (abs(u-8)==v-2 or abs(u-8)==v-7):
+                    return (212,245,255,255)
+                if 3<=v<=13 and (abs(u-8)==v-3 or abs(u-8)==v-8):
+                    return (68,112,255,255)
+            elif y<22:
+                # Chain with a curved hook and an inward-pointing barb.
+                if (u,v) in ((7,1),(8,1),(9,1),(6,2),(10,2),(6,3),(10,3),(7,4),(9,4),(8,5),(8,6),(8,7),(8,8),(8,9),(8,10),(9,11),(10,12),(11,12),(12,11),(13,10),(13,9),(13,8),(13,7),(12,8),(11,9)):
+                    return (190,252,255,255)
+                if (u==7 and 5<=v<=10) or (v==13 and 9<=u<=12) or (u==14 and 8<=v<=11) or (u==8 and v==11):
+                    return (24,161,210,255)
+            else:
+                for j,(cx,cy,w) in enumerate(((8,4,7),(8,7,5),(8,10,3),(7,13,1))):
+                    if abs(u-cx)<=w and v==cy-(u-cx)//5:
+                        return (255,234-32*j,98-21*j,255)
+                    if abs(u-cx)<w and v==cy+1-(u-cx)//5:
+                        return (236,72,16,255)
+            return (12,12,15,255)
+        if 25<=x<=117 and (14<=y<=21 or 34<=y<=41 or 54<=y<=61 or 74<=y<=81 or 94<=y<=101 or 114<=y<=121):
+            return (7,8,10,255) if x in (25,117) or y in (14,34,54,74,94,114) else (67,62,54,255) if y in (21,41,61,81,101,121) else (33,32,31,255)
+        return deck(x,y)
+    deck=casing(124,126,(174,126,56))
+    panel('DFPOWERS',124,126,powerdeck)
+    for k,prefix in enumerate(('DFWA','DFWB','DFWC','DFWD','DFWE','DFWF')):
+        for frame in range(32):
+            phase=math.tau*frame/32
+            def fluid(x,y):
+                a=math.tau*x/182
+                wave=1.6+.8*math.sin(3*a-phase)+.48*math.sin(5*a+phase)
+                if y<wave-.6:return (0,0,0,0)
+                c=(.95-.64*y/11+.13*math.cos(4*a-2*phase+y*.48)
+                   +.08*math.sin(6*a-phase-y*.6))
+                if y<wave+1.15:c=1
+                if y>=10:c*=.66
+                palette=((4,45,91),(6,143,194),(48,231,247),(221,255,255)) if not k else ((116,17,5),(233,58,8),(255,158,12),(255,245,141))
+                if k==5: palette=((103,46,3),(225,138,4),(255,218,49),(255,254,217))
+                if k==4: palette=((15,26,125),(20,110,246),(22,217,255),(246,255,255))
+                if k==3: palette=((87,5,21),(201,12,37),(255,62,63),(255,227,209))
+                if k==2: palette=((17,27,104),(52,82,220),(135,186,255),(255,255,255))
+                f=min(2.999,max(0,c*3))
+                i=int(f)
+                return tuple(round(lo+(hi-lo)*(f-i)) for lo,hi in zip(palette[i],palette[i+1]))+(255,)
+            panel(prefix+str(frame),182,12,fluid)
+    panel('DFGLINT',20,12,lambda x,y:(255,255,210,int(230*max(0,1-abs(x+y*.4-12)/8)**2)))
     def face(x,y):
         if min(x,y,33-x,33-y)==0:return (99,96,79,255)
         return (26,36,23,255)
@@ -329,3 +445,52 @@ def credit(pkg):
     pixels.update(ink)
     data=b''.join(b'\0'+b''.join(bytes(pixels.get((x,y),(0,0,0,0))) for x in range(192)) for y in range(96))
     pkg.writestr('Graphics/Menu/DFTUIN.png',b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',P('>IIBBBBB',192,96,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(data))+chunk(b'IEND',b''))
+
+def arc_guide(pkg):
+    """Retro high-contrast dots and an open impact reticle with a downward pointer."""
+    for frame in 'AB':
+        raw=bytearray()
+        for row in range(32):
+            raw.append(0)
+            for col in range(32):
+                x,y=abs(col-15.5),row-15.5
+                dist=math.hypot(x,y)
+                rgba=(0,0,0,0)
+                if frame=='A':
+                    if dist<10: rgba=(39,15,0,230)
+                    if dist<7.8: rgba=(255,165,18,255)
+                    if dist<4.8: rgba=(255,249,153,255)
+                else:
+                    def ink(x,y,extra):
+                        return (8-extra<=dist<=10+extra and min(x,abs(y))>=2-extra) or (x<1.6+extra and abs(y)<13+extra) or (abs(y)<1.6+extra and x<14+extra) or (x<6+extra and abs(y+x-14)<1.5+extra)
+                    if ink(x,y,1.4): rgba=(45,6,0,255)
+                    if ink(x,y,0): rgba=(255,86,8,255) if dist>5 else (255,245,140,255)
+                raw.extend(rgba)
+        pkg.writestr('Sprites/DFAG'+frame+'0.png',b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',P('>IIBBBBB',32,32,8,6,0,0,0))+chunk(b'grAb',P('>ii',16,16))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))
+
+def hurricane(pkg, sky=False):
+    """Three tapered brush strokes for the orbiting kick ribbons."""
+    n=256
+    raw=bytearray()
+    for y in range(n):
+        raw.append(0)
+        for x in range(n):
+            u,v=(x-127.5)/128,(y-127.5)/128
+            r=math.hypot(u,v)
+            a=math.atan2(v,u)
+            t=(a*3/(2*math.pi))%1
+            color=(0,0,0,0)
+            for k,center in enumerate((.66,.78,.9)):
+                phase=(t+.17*k)%1
+                if phase>.91: continue
+                width=(.082,.041,.016)[k]*math.sqrt(phase)*min(1,(.91-phase)*13)
+                d=r-center-.10*(phase-.5)-.007*math.sin(50*a+k)
+                if width>0 and abs(d)<width+.007:
+                    color=(128,9,0,219)
+                    if abs(d)<width: color=(255,65,4,255)
+                    if abs(d+.12*width)<.62*width: color=(255,173,9,255)
+                    if abs(d+.26*width)<.30*width: color=(255,255,194,255)
+            if sky and color[3]:
+                color={128:(18,66,201,220),255:(47,162,255,255) if color[1]==65 else (112,242,255,255) if color[1]==173 else (249,255,255,255)}[color[0]]
+            raw.extend(color)
+    pkg.writestr('Sprites/DFSKA0.png' if sky else 'Sprites/DFHKA0.png',b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',P('>IIBBBBB',n,n,8,6,0,0,0))+chunk(b'grAb',P('>ii',128,128))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))

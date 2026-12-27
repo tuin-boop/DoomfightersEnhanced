@@ -238,11 +238,11 @@ ACTOR NewArachnotronPlasma : ArachnotronPlasma replaces ArachnotronPlasma {
 		APLS AB 5 Bright
 		Loop
 	Death:
-		TNT1 A 1 A_GiveToTarget("DamageFlash",1)
+		TNT1 A 1
 		APBX ABCDE 5 Bright
 		Stop
 	XDeath:
-		TNT1 A 1 A_GiveToTarget("DamageFlash",1)
+		TNT1 A 1
 		APBX ABCDE 5 Bright
 		Stop
 	}

@@ -64,6 +64,9 @@ ACTOR DoomguyPlayer : DoomPlayer {
 		DMG1 GHIJKLMNOPQ 2
 		TNT1 A 0 A_GiveInventory("FlyingKickAction",1)
 		Loop
+	DFCoil:
+		DMG1 Q -1
+		Stop
 	Jump:
 		DMG1 Q 2
 		DMG1 RSTUVW 1
@@ -203,6 +206,18 @@ ACTOR DoomguyPlayer : DoomPlayer {
     DFLower8:
         DFBG IJKL 1
         Goto UnnarmedSpawn
+    DFWaveCoil:
+        DFKM ABCD 4
+    DFWaveHold:
+        DFKM EF 6
+        Loop
+    DFWaveThrust:
+        DFKM GHIJK 1
+        DFKM L -1
+        Stop
+    DFWaveLower:
+        DFKM KJIHGFEDCBA 1
+        Goto UnnarmedSpawn
     DFSwordRun:
         DMGH QSUWY 1
         Loop
@@ -312,6 +327,11 @@ ACTOR DoomguyPlayer : DoomPlayer {
 		DMGQ ABCDEFGHI 2
         DMGQ JKLMNOPQRSTU 1
 		Goto UnnarmedSpawn
+    DFBlastDash:
+        DMGS BCD 2
+        DMGS EEF 2
+        DMGS FGHIJ 1
+        Goto UnnarmedSpawn
 	Backdash:
 		DMGS ABCD 1
 		DMGS EEF 2 
@@ -319,10 +339,11 @@ ACTOR DoomguyPlayer : DoomPlayer {
 		Goto UnnarmedSpawn
 	DesperateAttack:
 		DMGU AB 1
-		DMGU C 12
-		DMGU DEFG 1
-		DMGU HIJKLMNOP 2
-		DMGU QRST 1
+		DMGU C 11
+		DMGU DEFG 2
+		DMGU HIJKHIJKHIJKHIJKHIJK 3
+		DMGU HIJKLMNO 3
+		DMGU PQRST 1
 		Goto UnnarmedSpawn
 //******************************************************************************
 	ExplosiveBarrelPickup:
@@ -455,6 +476,7 @@ ACTOR InventoryMaxAmount1 : Inventory {
 }
 ACTOR PlayerAlive : InventoryMaxAmount1 {}
 ACTOR PlayerRunning : InventoryMaxAmount1 {}
+ACTOR DFJumpSpent : InventoryMaxAmount1 {}
 ACTOR PlayerJump : InventoryMaxAmount1 {}
 ACTOR PlayerTaunt : InventoryMaxAmount1 {}
 
@@ -634,14 +656,12 @@ ACTOR NoRocketBox replaces RocketBox {}
 ACTOR NoCell replaces Cell {}
 ACTOR NoCellPack replaces CellPack {}
 ACTOR NoBackpack replaces Backpack {}
-ACTOR DFToggle : InventoryMaxAmount1 {}
-ACTOR DFCycle : InventoryMaxAmount1 {}
 ACTOR DFChanged : InventoryMaxAmount1 {}
 
 ACTOR DFImpact : InventoryMaxAmount1 {}
 ACTOR DFLiftMode : InventoryMaxAmount1 {}
 
-ACTOR DFCharge : Inventory { Inventory.MaxAmount 60 }
+ACTOR DFCharge : Inventory { Inventory.MaxAmount 180 }
 ACTOR DFCrushReady : InventoryMaxAmount1 {}
 ACTOR DFLiftReady : InventoryMaxAmount1 {}
 ACTOR DFThrowReady : InventoryMaxAmount1 {}
@@ -688,6 +708,10 @@ ACTOR DFFlurryActive : InventoryMaxAmount1 {}
 
 ACTOR DFClosingTime : Inventory { Inventory.MaxAmount 5 }
 
+ACTOR DFWaveCharge : Inventory { Inventory.MaxAmount 3 }
+ACTOR DFWaveRequest : InventoryMaxAmount1 {}
+ACTOR DFFatalities : Inventory { Inventory.MaxAmount 10 }
+ACTOR DFBladeRequest : InventoryMaxAmount1 {}
 ACTOR DFSwordReady : InventoryMaxAmount1 {}
 
 ACTOR DFOverHealth : Inventory { Inventory.MaxAmount 100 }
@@ -697,3 +721,5 @@ ACTOR DFChainLanded : InventoryMaxAmount1 {}
 ACTOR DFReeling : InventoryMaxAmount1 {}
 
 ACTOR DFKickRequest : InventoryMaxAmount1 {}
+
+ACTOR DFBarrelWindup : InventoryMaxAmount1 {}

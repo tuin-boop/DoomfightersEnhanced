@@ -6,7 +6,7 @@ user int df_marinePartner;
 user int df_healthRegen;
 user int df_noSlip;
 user int df_autocombos;
-Server NoArchive Bool sv_allowlockon = True;
+user bool df_finishwalk = true;
 
 user int df_buffer = 5;
 
@@ -17,3 +17,7 @@ user bool df_actioncam = true;
 
 user int df_filter = 0;
 server int df_maxblood = -1;
+
+user bool df_kickfx = true;
+user bool df_powerbars = true;
+user bool df_tutorialseen = false;
