@@ -1,0 +1,15 @@
+map TEST1 lookup Base {
+	next = E1M2
+	music = D_TEST2
+	sky1 = SKY1, 0
+	laxmonsteractivation
+}
+map TEST2 lookup Base {
+	next = E1M2
+	music = D_TEST2
+	sky1 = SKY1, 0
+	laxmonsteractivation
+}
+gameinfo { TitlePage = "DFART"
+ TitleTime = 86400
+ AddEventHandlers = "DFCombat", "DFStartMenu" }

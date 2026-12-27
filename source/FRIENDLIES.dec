@@ -1,0 +1,400 @@
+Actor IsPlayer : Inventory {
+	Inventory.MaxAmount 1
+}
+Actor TargetIsAPlayer : Inventory {
+	Inventory.MaxAmount 1
+}
+ACTOR PlayerSpawnChecker {
+	Health 1
+	Radius 24
+	Height 52
+	DamageType "SpawnPlayer"
+	MONSTER
+	+FRIENDLY
+	-COUNTKILL
+	States {
+	Spawn:
+	    TNT1 A 0
+		TNT1 A 0 A_GiveInventory("TargetIsAPlayer", 1)
+	    TNT1 A 0
+		TNT1 A 0 A_Explode(1100, 32)
+		Stop
+	Death:
+		TNT1 A 1
+		Stop
+	}
+}
+ACTOR BindedMarine : SwitchableDecoration replaces BlurSphere {
+	Scale 1
+	Radius 24
+	Height 50
+	Translation "112:127=32:47"
+	Activation THINGSPEC_ThingActs | THINGSPEC_ThingTargets
+	+USESPECIAL
+	States {
+	Spawn:
+		TNT1 A 0 A_PlaySound("Punch5")
+		TNT1 A 0 A_SetSpecial(130, 0)
+	    TNT1 A 0 A_SpawnItemEx("MessageHelp",0,0,24,0,0,1,0,SXF_NOCHECKPOSITION)
+		DMGB ABCDCB 10
+		DMGB A 20
+		TNT1 A 0 A_PlaySound("dsoof")
+		DMGB ABCDCB 10
+		DMGB A 20
+		Loop
+	Active:
+		TNT1 A 0 A_PlaySound("UntieMarine")
+	    TNT1 A 0 A_SpawnItemEx("MessageThankyou",0,0,24,0,0,1,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_ChangeFlag(USESPECIAL,FALSE)
+		DMGB EFGHIJLMNO 5
+		TNT1 A 0 A_SpawnItemEx("FriendlyMarine",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		Stop
+	}
+}
+ACTOR FriendlyMarine {
+	Scale 0.9
+	Health 100
+	Radius 16
+	Height 56
+	Mass 400
+	Translation "112:127=32:47"
+	MeleeRange 8
+	MaxTargetRange 1280
+	MaxStepHeight 48
+	MaxDropOffHeight 48
+	Speed 3
+	FastSpeed 20
+	PainChance 0
+    +NOPAIN
+    +FRIENDLY
+	Species "Player"
+	DeathSound "dspldeth"
+	MONSTER
+	+QUICKTORETALIATE
+	+LOOKALLAROUND
+	+PUSHABLE
+	+SLIDESONWALLS
+	+FLOORCLIP
+	+MTHRUSPECIES
+	+THRUSPECIES
+	+DONTHURTSPECIES 
+	+NOBLOCKMONST
+	-FASTER
+	-CANNOTPUSH
+	-COUNTKILL
+	States {
+    Spawn:
+    Idle:
+    See:
+    UnnarmedSpawn:
+        DMG1 ABCDEFEDCB 3
+        Loop
+    DFRun:
+        DMG1 GHIJKLMNOPQ 2
+        Loop
+    // Match the player's held alternate attack up to each chain point.
+    DFKickOpen:
+        DMGR ABCDEFGHIJKLMNO 1
+        Goto See
+    DFKickSecond:
+        DMG5 AABCDEFGHIJKLMNOPQRSTU 1
+        Goto See
+    DFKickThird:
+        DMG5 VVWXYZ 1
+        DMG6 ABCDE 1
+        DMG6 FGHIJ 2
+        Goto See
+    DFKickEnd:
+        DMG6 KKLMNOPQRSTUVWXY 1
+        Goto See
+    DFHook:
+        DMG3 QRSTUVWX 1
+        Goto See
+    DFDraw1:
+        DFPI ABCD 1
+    DFHold1:
+        DFPI H -1
+        Stop
+    DFFire1:
+        DFPI EFG 1
+        Goto DFHold1
+    DFLower1:
+        DFPI IJKL 1
+        Goto UnnarmedSpawn
+    DFDraw2:
+        DFSA ABCD 1
+    DFFire2:
+        DFSA EFGH 1
+        Goto DFFire2
+    DFLower2:
+        DFSA IJKL 1
+        Goto UnnarmedSpawn
+    DFDraw3:
+        DFSG ABCD 1
+    DFHold3:
+        DFSG H -1
+        Stop
+    DFFire3:
+        DFSG EFG 2
+        Goto DFHold3
+    DFLower3:
+        DFSG IJKL 1
+        Goto UnnarmedSpawn
+    DFDraw4:
+        DFSS ABCD 1
+    DFHold4:
+        DFSS H -1
+        Stop
+    DFFire4:
+        DFSS EFG 2
+        Goto DFHold4
+    DFLower4:
+        DFSS IJKL 1
+        Goto UnnarmedSpawn
+    DFDraw5:
+        DFGN ABCD 1
+    DFFire5:
+        DFGN EFGHIJKLMNOP 1
+        Goto DFFire5
+    DFLower5:
+        DFGN QRST 1
+        Goto UnnarmedSpawn
+    DFDraw6:
+        DFRL ABCD 1
+    DFHold6:
+        DFRL H -1
+        Stop
+    DFFire6:
+        DFRL EFG 2
+        Goto DFHold6
+    DFLower6:
+        DFRL IJKL 1
+        Goto UnnarmedSpawn
+    DFDraw7:
+        DFPL ABCD 1
+    DFHold7:
+        DFPL H -1
+        Stop
+    DFFire7:
+        DFPL EFG 1
+        Goto DFHold7
+    DFLower7:
+        DFPL IJKL 1
+        Goto UnnarmedSpawn
+    DFDraw8:
+        DFBG ABCD 1
+    DFHold8:
+        DFBG H -1
+        Stop
+    DFFire8:
+        DFBG EFG 2
+        Goto DFHold8
+    DFLower8:
+        DFBG IJKL 1
+        Goto UnnarmedSpawn
+    DFSwordRun:
+        DMGH QSUWY 1
+        Loop
+    DFSwordLeft:
+        DMGD PRTUVXZ 1
+        Goto DFSwordRun
+    DFSwordRight:
+        DMGE BCDEGIK 1
+        Goto DFSwordRun
+    DFJab:
+        DMG3 BDF 1
+        Goto UnnarmedSpawn
+    DFCross:
+        DMG3 TVX 1
+        Goto UnnarmedSpawn
+	GrappleThrow:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_JumpIfInventory("GrapplingZombieman",1,"GrappleThrowZombieman")
+		TNT1 A 0 A_JumpIfInventory("GrapplingShotgunGuy",1,"GrappleThrowShotgunGuy")
+		TNT1 A 0 A_JumpIfInventory("GrapplingDoomImp",1,"GrappleThrowDoomImp")
+		TNT1 A 0 A_JumpIfInventory("GrapplingDemon",1,"GrappleThrowDemon")
+		TNT1 A 0 A_JumpIfInventory("GrapplingSpectre",1,"GrappleThrowSpectre")
+		TNT1 A 0 A_JumpIfInventory("GrapplingBaronOfHell",1,"GrappleThrowBaronOfHell")
+		TNT1 A 0 A_JumpIfInventory("GrapplingLostSoul",1,"GrappleThrowLostSoul")
+		TNT1 A 0 A_JumpIfInventory("GrapplingCacodemon",1,"GrappleThrowCacodemon")
+		TNT1 A 0 A_JumpIfInventory("GrapplingChaingunGuy",1,"GrappleThrowChaingunGuy")
+		TNT1 A 0 A_JumpIfInventory("GrapplingRevenant",1,"GrappleThrowRevenant")
+		TNT1 A 0 A_JumpIfInventory("GrapplingHellKnight",1,"GrappleThrowHellKnight")
+		TNT1 A 0 A_JumpIfInventory("GrapplingArchvile",1,"GrappleThrowArchvile")
+		TNT1 A 0 A_JumpIfInventory("GrapplingArachnotron",1,"GrappleThrowArachnotron")
+		TNT1 A 0 A_JumpIfInventory("GrapplingMancubus",1,"GrappleThrowMancubus")
+		TNT1 A 0 A_JumpIfInventory("GrapplingPainElemental",1,"GrappleThrowPainElemental")
+		TNT1 A 0 A_JumpIfInventory("GrapplingWolfensteinSS",1,"GrappleThrowWolfensteinSS")
+		Goto See
+	GrappleThrowZombieman:
+		TNT1 A 0 A_SpawnItemEx("OrbitZombieman",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("ZombiemanGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingZombieman",1)
+		Goto See
+	GrappleThrowShotgunGuy:
+		TNT1 A 0 A_SpawnItemEx("OrbitShotgunGuy",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("ShotgunGuyGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingShotgunGuy",1)
+		Goto See
+	GrappleThrowDoomImp:
+		TNT1 A 0 A_SpawnItemEx("OrbitDoomImp",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("DoomImpGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingDoomImp",1)
+		Goto See
+	GrappleThrowDemon:
+		TNT1 A 0 A_SpawnItemEx("OrbitDemon",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("DemonGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingDemon",1)
+		Goto See
+	GrappleThrowSpectre:
+		TNT1 A 0 A_SpawnItemEx("OrbitDemon",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("DemonGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingDemon",1)
+		Goto See
+	GrappleThrowBaronOfHell:
+		TNT1 A 0 A_SpawnItemEx("OrbitBaronOfHell",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("BaronOfHellGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingBaronOfHell",1)
+		Goto See
+	GrappleThrowLostSoul:
+		TNT1 A 0 A_SpawnItemEx("OrbitLostSoul",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("LostSoulGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingLostSoul",1)
+		Goto See
+	GrappleThrowCacodemon:
+		TNT1 A 0 A_SpawnItemEx("OrbitCacodemon",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("CacodemonGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingCacodemon",1)
+		Goto See
+	GrappleThrowChaingunGuy:
+		TNT1 A 0 A_SpawnItemEx("OrbitChaingunGuy",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("ChaingunGuyGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingChaingunGuy",1)
+		Goto See
+	GrappleThrowRevenant:
+		TNT1 A 0 A_SpawnItemEx("OrbitRevenant",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("RevenantGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingRevenant",1)
+		Goto See
+	GrappleThrowHellKnight:
+		TNT1 A 0 A_SpawnItemEx("OrbitHellKnight",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("HellKnightGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingHellKnight",1)
+		Goto See
+	GrappleThrowArchvile:
+		TNT1 A 0 A_SpawnItemEx("OrbitArchvile",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("ArchvileGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingArchvile",1)
+		Goto See
+	GrappleThrowArachnotron:
+		TNT1 A 0 A_SpawnItemEx("OrbitArachnotron",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("ArachnotronGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingArachnotron",1)
+		Goto See
+	GrappleThrowMancubus:
+		TNT1 A 0 A_SpawnItemEx("OrbitMancubus",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("MancubusGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingMancubus",1)
+		Goto See
+	GrappleThrowPainElemental:
+		TNT1 A 0 A_SpawnItemEx("OrbitPainElemental",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("PainElementalGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingPainElemental",1)
+		Goto See
+	GrappleThrowWolfensteinSS:
+		TNT1 A 0 A_SpawnItemEx("OrbitWolfensteinSS",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    DMGQ A 2
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_CustomMissile("WolfensteinSSGrappleProjectile",0,0,0,CMF_AIMDIRECTION ,8)
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrapplingWolfensteinSS",1)
+		Goto See
+	Death:
+		TNT1 A 0 
+		TNT1 A 0 A_Scream
+		DMG8 A 2 A_NoBlocking
+		DMG8 A 2 A_Jump(256,"Death1","Death2")
+	Death1:
+		DMG8 BCDEFGHIJKLMN 3
+		DMG8 N -1
+	Death2:
+		TNT1 A 0 A_Recoil(4)
+		DMG8 OPQRSTUVWXYZ 3
+		DMG8 [ 3
+		DMG8 ] -1
+	}
+}
+ACTOR DFBlueArmor { Translation "112:127=192:207" }
+ACTOR DFGoldArmor { Translation "112:127=160:167" }
+ACTOR FriendlyGrappleMissile : GrappleMissile  {
+	Radius 24
+	DamageType "FriendlyGrappleAction"
+	Damage (1)
+	-RIPPER
+	States {
+	Spawn:
+		TNT1 A 2 
+		Stop
+	}
+}

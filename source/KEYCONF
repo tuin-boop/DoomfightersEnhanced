@@ -1,0 +1,12 @@
+CLEARPLAYERCLASSES
+ADDPLAYERCLASS DoomguyPlayer
+defaultbind v "pukename DFChaingun"
+defaultbind DPadUp "pukename DFChaingun"
+defaultbind g "+user3"
+defaultbind LShoulder "+user3"
+defaultbind r "+user4"
+defaultbind Pad_Y "+user4"
+
+defaultbind c "pukename DFHurricane"
+defaultbind q "pukename DashAction"
+defaultbind h "pukename DFChain"

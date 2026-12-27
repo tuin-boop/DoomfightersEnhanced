@@ -1,0 +1,58 @@
+ACTOR ChaseCam {
+	Monster
+	-CANPASS
+	-COUNTKILL
+	+NOTRIGGER
+	+NODAMAGE
+	+NOGRAVITY
+	+NOBLOCKMAP
+	+NOCLIP
+	+NOTIMEFREEZE
+	+THRUACTORS
+	+NODECAL
+	+MTHRUSPECIES
+	-SOLID
+	States {
+	Spawn:
+		TNT1 A -1 A_NoBlocking
+		Stop
+	}
+}
+ACTOR ChaseCamWaypoint : ChaseCam {
+	Species "Player"
+	+NOBLOCKMONST
+	+BLOODLESSIMPACT
+	+ALWAYSPUFF
+	+PUFFGETSOWNER
+	+THRUACTORS
+	+MTHRUSPECIES
+	-SOLID
+	States {
+	Spawn:
+		TNT1 A 0 NoDelay ACS_NamedExecuteAlways("WaypointSpawn", 0)
+		Goto Spawn2
+	Spawn2:
+		TNT1 A -1 A_NoBlocking
+		Stop
+	}
+}
+ACTOR WarpToWaypoint : CustomInventory {
+	+THRUACTORS
+	-SOLID
+	States {
+	Pickup:
+		TNT1 A 0 A_NoBlocking
+		TNT1 A 0 A_Warp(AAPTR_MASTER, 0, 0, 0, 0, WARPF_WARPINTERPOLATION|WARPF_NOCHECKPOSITION|WARPF_STOP)
+		Stop
+	}
+}
+ACTOR ChaseCam2 {
+	Radius 0
+	Height 0
+	+NOGRAVITY
+	States {
+	Spawn:
+		TNT1 A -1
+		Stop
+	}
+}

@@ -1,0 +1,90 @@
+Model NewIconOfSin {
+	Scale 1 1 1
+	Offset 0 0 0
+	AngleOffset 0
+	Path "Models/IconOfSin/"
+	Model 0 "idle.md3"
+    INTERPOLATEDOUBLEDFRAMES
+	SurfaceSkin 0 0 "iconOfSinTexture.png"
+	FrameIndex IOS1 A 0 0
+	FrameIndex IOS1 B 0 1
+	FrameIndex IOS1 C 0 2
+	FrameIndex IOS1 D 0 3
+	FrameIndex IOS1 E 0 4
+	FrameIndex IOS1 F 0 5
+	FrameIndex IOS1 G 0 6
+	FrameIndex IOS1 H 0 7
+	FrameIndex IOS1 I 0 8
+	FrameIndex IOS1 J 0 9
+	FrameIndex IOS1 K 0 10
+	FrameIndex IOS1 L 0 11
+	FrameIndex IOS1 M 0 12
+	FrameIndex IOS1 N 0 13
+	FrameIndex IOS1 O 0 14
+}
+Model NewIconOfSin {
+	Scale 1 1 1
+	Offset 0 0 0
+	AngleOffset 0
+	Path "Models/IconOfSin/"
+	Model 0 "walk.md3"
+    INTERPOLATEDOUBLEDFRAMES
+	SurfaceSkin 0 0 "iconOfSinTexture.png"
+	FrameIndex IOS2 A 0 0
+	FrameIndex IOS2 B 0 1
+	FrameIndex IOS2 C 0 2
+	FrameIndex IOS2 D 0 3
+	FrameIndex IOS2 E 0 4
+	FrameIndex IOS2 F 0 5
+	FrameIndex IOS2 G 0 6
+	FrameIndex IOS2 H 0 7
+	FrameIndex IOS2 I 0 8
+	FrameIndex IOS2 J 0 9
+	FrameIndex IOS2 K 0 10
+	FrameIndex IOS2 L 0 11
+	FrameIndex IOS2 M 0 12
+	FrameIndex IOS2 N 0 13
+	FrameIndex IOS2 O 0 14
+	FrameIndex IOS2 P 0 15
+	FrameIndex IOS2 Q 0 16
+	FrameIndex IOS2 R 0 17
+	FrameIndex IOS2 S 0 18
+	FrameIndex IOS2 T 0 19
+}
+Model NewIconOfSin {
+	Scale 1 1 1
+	Offset 0 0 0
+	AngleOffset 0
+	Path "Models/IconOfSin/"
+	Model 0 "roar.md3"
+    INTERPOLATEDOUBLEDFRAMES
+	SurfaceSkin 0 0 "iconOfSinTexture.png"
+	FrameIndex IOS3 A 0 0
+	FrameIndex IOS3 B 0 1
+	FrameIndex IOS3 C 0 2
+	FrameIndex IOS3 D 0 3
+	FrameIndex IOS3 E 0 4
+	FrameIndex IOS3 F 0 5
+	FrameIndex IOS3 G 0 6
+	FrameIndex IOS3 H 0 7
+	FrameIndex IOS3 I 0 8
+	FrameIndex IOS3 J 0 9
+	FrameIndex IOS3 K 0 10
+	FrameIndex IOS3 L 0 11
+	FrameIndex IOS3 M 0 12
+	FrameIndex IOS3 N 0 13
+	FrameIndex IOS3 O 0 14
+	FrameIndex IOS3 P 0 15
+	FrameIndex IOS3 Q 0 16
+	FrameIndex IOS3 R 0 17
+	FrameIndex IOS3 S 0 18
+	FrameIndex IOS3 T 0 19
+	FrameIndex IOS3 U 0 20
+	FrameIndex IOS3 V 0 21
+	FrameIndex IOS3 W 0 22
+	FrameIndex IOS3 X 0 23
+	FrameIndex IOS3 Y 0 24
+	FrameIndex IOS3 Z 0 25
+	FrameIndex IOS3 [ 0 26
+	FrameIndex IOS3 ] 0 27
+}

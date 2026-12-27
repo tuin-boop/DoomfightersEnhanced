@@ -1,0 +1,768 @@
+// ACS
+#library "ACS"
+#include "zcommon.acs"
+Script "MessageHUD" (void) {
+	FadeTo (0,256,0,1,1);
+	SetFont("CONSOLEFONT");
+	HudMessage(s:"Mod created by \cm[\cnEdy Pagaza\cm]\cg (aka \cm[\cnZheg\cm]\cg).\n";HUDMSG_PLAIN, 1, CR_RED, 0.5, 0.3,10.0);
+	HudMessage(s:"\cd-Some sounds and sprites are taken by different mods,\n\cdby the time,I will work them by myself.\n",
+				s:"\cd-This Mod is only playable with OpenGL renderer\n\cdbecause uses 3d models.\n",
+				s:"\cd-Doomguy and crucible 3d models are made by me.\n",
+				s:"\cd-Animations bought at Unity Asset Store.\n",
+				s:"\cd-Animations are converted by me and exported with\n\cdNash's md3 exporter plugin for Blender 2.79.\n",
+				s:"\cd-Zombie for the original camera ACS.\n"
+				;HUDMSG_PLAIN, 2, CR_RED, 0.5, 0.35,10.0);
+	HudMessage(s:"\cxSpecial thanks to:\n";HUDMSG_PLAIN, 3, CR_RED, 0.5, 0.45,10.0);
+	HudMessage(s:"\ctNash Muhandes \cdfor the amazing plugin for Blender 2.79.\n",
+				s:"\cnTDRR \cdfor helping with the player movement independent with\n\cdthe camera and some other useful scripts.\n"
+				;HUDMSG_PLAIN, 4, CR_RED, 0.5, 0.48,10.0);
+}
+function bool IsZandronum (void) {
+  if(GetPlayerAccountName(TRUE) != 0)
+    return TRUE;
+	return FALSE;
+}
+Script "CrucibleResistance" (void) {
+	SetActivatorToTarget(0);
+    if(CheckInventory("CrucibleResistance")<= 0){
+		GiveInventory("CrucibleResistance",20);
+	}
+}
+Script "MarinePartnerSpawn" (void) {
+    SetResultValue(GetCVar("df_marinePartner"));
+}
+Script "Autocombos" (void) {
+	SetResultValue(GetCVar("df_autocombos"));
+}
+Script "FriendlyMarineSpawn" ENTER {
+	TakeInventory("cantAttack",1);
+	for(int buddy=0; buddy<3 && buddy<GetCVar("df_marinePartner"); buddy++){
+		SpawnForced("FriendlyMarine", GetActorX(0), GetActorY(0), GetActorZ(0), 0, GetActorAngle(0));
+	}
+}
+Script "ThrowWeapon" (void) NET {
+	if(CheckInventory("DFCharge")==60 && !CheckInventory("CrucibleEquipped") && !CheckInventory("ExplosiveBarrelEquipped")) {
+        if(!CheckInventory("DFFlurryActive") && !CheckInventory("DFGunActive")) GiveInventory("DFFlurryRequest",1);
+    } else GiveInventory("ThrowAction",1);
+}
+Script "GrappleAction" (void) NET {
+	GiveInventory("GrappleAction",1);
+}
+Script "DashAction" (void) NET {
+	GiveInventory("DashAction",1);
+}
+
+Script "PlayerTID" ENTER {
+	if(!ActivatorTID()) Thing_ChangeTID(0, UniqueTID()); // This assigns the TID
+}
+Script "GrappledPosition" (void) {
+	int targetTID = GetActorProperty(0, APROP_TARGETTID);
+	int targetRadius = GetActorProperty(targetTID, APROP_Radius);
+    Warp(targetTID, targetRadius*2, 0, 0, 0, WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE);
+}
+Script "CheckVelZ" (int velZ){
+	int distanceZ = GetActorZ (0) - GetActorFloorZ (0) >> 16;
+	if(distanceZ >= 40){
+		velZ = GetActorVelZ(0)>>16;
+		SetResultValue(velZ);
+	}
+}
+int enemyHUDTime = 0;
+int targetingEnemy = 0;
+int generation;
+script "LockOnTarget" (void) NET { GiveInventory("DFToggle",1); }
+script "DFNext" (void) NET { GiveInventory("DFCycle",1); }
+script "DFMonitor" (int cam, int owner) {
+    int enemyTarget = 0;
+    generation++;
+    targetingEnemy = 0;
+    if(!SetActivator(cam,AAPTR_TRACER)) terminate;
+    targetingEnemy = 1;
+    ACS_NamedExecuteAlways("DFShowVictim",0,owner);
+}
+script "DFShowVictim" (int owner) {
+    int enemyTarget=0;
+    if(CheckActorClass(0,"NewZombieman")){
+					enemyTarget = 1;
+				}
+				if(CheckActorClass(0,"NewShotgunGuy")){
+					enemyTarget = 2;
+				}
+				if(CheckActorClass(0,"NewDoomImp")){
+					enemyTarget = 3;
+				}
+				if(CheckActorClass(0,"NewDemon")){
+					enemyTarget = 4;
+				}
+				if(CheckActorClass(0,"NewSpectre")){
+					enemyTarget = 5;
+				}
+				if(CheckActorClass(0,"NewBaronOfHell")){
+					enemyTarget = 6;
+				}
+				if(CheckActorClass(0,"NewLostSoul")){
+					enemyTarget = 7;
+				}
+				if(CheckActorClass(0,"NewCacodemon")){
+					enemyTarget = 8;
+				}
+				if(CheckActorClass(0,"NewCyberdemon")){
+					enemyTarget = 9;
+				}
+				if(CheckActorClass(0,"NewSpiderMastermind")){
+					enemyTarget = 10;
+				}
+				if(CheckActorClass(0,"NewChaingunGuy")){
+					enemyTarget = 11;
+				}
+				if(CheckActorClass(0,"NewRevenant")){
+					enemyTarget = 12;
+				}
+				if(CheckActorClass(0,"NewHellKnight")){
+					enemyTarget = 13;
+				}
+				if(CheckActorClass(0,"NewArchvile")){
+					enemyTarget = 14;
+				}
+				if(CheckActorClass(0,"NewArachnotron")){
+					enemyTarget = 15;
+				}
+				if(CheckActorClass(0,"NewMancubus")){
+					enemyTarget = 16;
+				}
+				if(CheckActorClass(0,"NewPainElemental")){
+					enemyTarget = 17;
+				}
+				if(CheckActorClass(0,"NewIconOfSin")){
+					enemyTarget = 18;
+				}
+				if(CheckActorClass(0,"NewWolfensteinSS")){
+					enemyTarget = 19;
+				}
+				if(CheckActorClass(0,"NewCommanderKeen")){
+					enemyTarget = 20;
+				}
+				if(CheckActorClass(0,"NewExplosiveBarrel")){
+					enemyTarget = 21;
+				}
+				
+    if(enemyTarget) ACS_NamedExecuteAlways("EnemyHPBar",0,enemyTarget,owner);
+    else targetingEnemy = 0;
+}
+Script "EnemyHPBar" (int enemy, int owner) {
+    int revision = generation;
+	int targetTID = GetActorProperty(0, APROP_TARGETTID);
+	if(owner) targetTID = owner;
+    else if(targetingEnemy || !targetTID) terminate;
+    enemyHUDTime += 1;
+	if(ClassifyActor(0) & ACTOR_MONSTER){
+		while(revision == generation){
+			int enemyHealth = GetActorProperty(0,APROP_Health);
+			TakeActorInventory(targetTID,"TargetIsZombieman",1);
+			TakeActorInventory(targetTID,"TargetIsShotgunGuy",1);
+			TakeActorInventory(targetTID,"TargetIsDoomImp",1);
+			TakeActorInventory(targetTID,"TargetIsDemon",1);
+			TakeActorInventory(targetTID,"TargetIsSpectre",1);
+			TakeActorInventory(targetTID,"TargetIsBaronOfHell",1);
+			TakeActorInventory(targetTID,"TargetIsLostSoul",1);
+			TakeActorInventory(targetTID,"TargetIsCacodemon",1);
+			TakeActorInventory(targetTID,"TargetIsCyberdemon",1);
+			TakeActorInventory(targetTID,"TargetIsSpiderMastermind",1);
+			TakeActorInventory(targetTID,"TargetIsChaingunGuy",1);
+			TakeActorInventory(targetTID,"TargetIsRevenant",1);
+			TakeActorInventory(targetTID,"TargetIsHellKnight",1);
+			TakeActorInventory(targetTID,"TargetIsArchvile",1);
+			TakeActorInventory(targetTID,"TargetIsArachnotron",1);
+			TakeActorInventory(targetTID,"TargetIsMancubus",1);
+			TakeActorInventory(targetTID,"TargetIsPainElemental",1);
+			TakeActorInventory(targetTID,"TargetIsIconOfSin",1);
+			TakeActorInventory(targetTID,"TargetIsWolfensteinSS",1);
+			TakeActorInventory(targetTID,"TargetIsCommanderKeen",1);
+			TakeActorInventory(targetTID,"TargetIsExplosiveBarrel",1);
+			TakeActorInventory(targetTID,"ZombiemanHealth",999);
+			TakeActorInventory(targetTID,"ShotgunGuyHealth",999);
+			TakeActorInventory(targetTID,"DoomImpHealth",999);
+			TakeActorInventory(targetTID,"DemonHealth",999);
+			TakeActorInventory(targetTID,"SpectreHealth",999);
+			TakeActorInventory(targetTID,"BaronOfHellHealth",999);
+			TakeActorInventory(targetTID,"LostSoulHealth",999);
+			TakeActorInventory(targetTID,"CacodemonHealth",999);
+			TakeActorInventory(targetTID,"CyberdemonHealth",999);
+			TakeActorInventory(targetTID,"SpiderMastermindHealth",999);
+			TakeActorInventory(targetTID,"ChaingunGuyHealth",999);
+			TakeActorInventory(targetTID,"RevenantHealth",999);
+			TakeActorInventory(targetTID,"HellKnightHealth",999);
+			TakeActorInventory(targetTID,"ArchvileHealth",999);
+			TakeActorInventory(targetTID,"ArachnotronHealth",999);
+			TakeActorInventory(targetTID,"MancubusHealth",999);
+			TakeActorInventory(targetTID,"PainElementalHealth",999);
+			TakeActorInventory(targetTID,"IconOfSinHealth",999);
+			TakeActorInventory(targetTID,"WolfensteinSSHealth",999);
+			TakeActorInventory(targetTID,"CommanderKeenHealth",999);
+			TakeActorInventory(targetTID,"ExplosiveBarrelHealth",999);
+			if(enemy == 1){
+				GiveActorInventory(targetTID,"ZombiemanHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsZombieman",1);		
+			}
+			if(enemy == 2){
+				GiveActorInventory(targetTID,"ShotgunGuyHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsShotgunGuy",1);		
+			}
+			if(enemy == 3){
+				GiveActorInventory(targetTID,"DoomImpHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsDoomImp",1);		
+			}
+			if(enemy == 4){
+				GiveActorInventory(targetTID,"DemonHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsDemon",1);		
+			}
+			if(enemy == 5){
+				GiveActorInventory(targetTID,"SpectreHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsSpectre",1);		
+			}
+			if(enemy == 6){
+				GiveActorInventory(targetTID,"BaronOfHellHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsBaronOfHell",1);		
+			}
+			if(enemy == 7){
+				GiveActorInventory(targetTID,"LostSoulHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsLostSoul",1);		
+			}
+			if(enemy == 8){
+				GiveActorInventory(targetTID,"CacodemonHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsCacodemon",1);		
+			}
+			if(enemy == 9){
+				GiveActorInventory(targetTID,"CyberdemonHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsCyberdemon",1);		
+			}
+			if(enemy == 10){
+				GiveActorInventory(targetTID,"SpiderMastermindHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsSpiderMastermind",1);		
+			}
+			if(enemy == 11){
+				GiveActorInventory(targetTID,"ChaingunGuyHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsChaingunGuy",1);		
+			}
+			if(enemy == 12){
+				GiveActorInventory(targetTID,"RevenantHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsRevenant",1);		
+			}
+			if(enemy == 13){
+				GiveActorInventory(targetTID,"HellKnightHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsHellKnight",1);		
+			}
+			if(enemy == 14){
+				GiveActorInventory(targetTID,"ArchvileHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsArchvile",1);		
+			}
+			if(enemy == 15){
+				GiveActorInventory(targetTID,"ArachnotronHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsArachnotron",1);		
+			}
+			if(enemy == 16){
+				GiveActorInventory(targetTID,"MancubusHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsMancubus",1);		
+			}
+			if(enemy == 17){
+				GiveActorInventory(targetTID,"PainElementalHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsPainElemental",1);		
+			}
+			if(enemy == 18){
+				GiveActorInventory(targetTID,"IconOfSinHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsIconOfSin",1);		
+			}
+			if(enemy == 19){
+				GiveActorInventory(targetTID,"WolfensteinSSHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsWolfensteinSS",1);		
+			}
+			if(enemy == 20){
+				GiveActorInventory(targetTID,"CommanderKeenHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsCommanderKeen",1);		
+			}
+			if(enemy == 21){
+				GiveActorInventory(targetTID,"ExplosiveBarrelHealth",enemyHealth);
+				GiveActorInventory(targetTID,"TargetIsExplosiveBarrel",1);		
+			}
+			if(enemyHealth <= 0 || (!targetingEnemy && !CheckActorInventory(targetTID,"DFFlurryActive")) || revision != generation){
+				break;
+			}
+			delay(1);
+		}
+		Delay(70);
+		enemyHUDTime -=1;
+		if(enemyHUDTime <= 0 && targetingEnemy == 0){
+			TakeActorInventory(targetTID,"TargetIsZombieman",1);
+			TakeActorInventory(targetTID,"TargetIsShotgunGuy",1);
+			TakeActorInventory(targetTID,"TargetIsDoomImp",1);
+			TakeActorInventory(targetTID,"TargetIsDemon",1);
+			TakeActorInventory(targetTID,"TargetIsSpectre",1);
+			TakeActorInventory(targetTID,"TargetIsBaronOfHell",1);
+			TakeActorInventory(targetTID,"TargetIsLostSoul",1);
+			TakeActorInventory(targetTID,"TargetIsCacodemon",1);
+			TakeActorInventory(targetTID,"TargetIsCyberdemon",1);
+			TakeActorInventory(targetTID,"TargetIsSpiderMastermind",1);
+			TakeActorInventory(targetTID,"TargetIsChaingunGuy",1);
+			TakeActorInventory(targetTID,"TargetIsRevenant",1);
+			TakeActorInventory(targetTID,"TargetIsHellKnight",1);
+			TakeActorInventory(targetTID,"TargetIsArchvile",1);
+			TakeActorInventory(targetTID,"TargetIsArachnotron",1);
+			TakeActorInventory(targetTID,"TargetIsMancubus",1);
+			TakeActorInventory(targetTID,"TargetIsPainElemental",1);
+			TakeActorInventory(targetTID,"TargetIsIconOfSin",1);
+			TakeActorInventory(targetTID,"TargetIsWolfensteinSS",1);
+			TakeActorInventory(targetTID,"TargetIsCommanderKeen",1);
+			TakeActorInventory(targetTID,"TargetIsExplosiveBarrel",1);
+			TakeActorInventory(targetTID,"ZombiemanHealth",999);
+			TakeActorInventory(targetTID,"ShotgunGuyHealth",999);
+			TakeActorInventory(targetTID,"DoomImpHealth",999);
+			TakeActorInventory(targetTID,"DemonHealth",999);
+			TakeActorInventory(targetTID,"SpectreHealth",999);
+			TakeActorInventory(targetTID,"BaronOfHellHealth",999);
+			TakeActorInventory(targetTID,"LostSoulHealth",999);
+			TakeActorInventory(targetTID,"CacodemonHealth",999);
+			TakeActorInventory(targetTID,"CyberdemonHealth",999);
+			TakeActorInventory(targetTID,"SpiderMastermindHealth",999);
+			TakeActorInventory(targetTID,"ChaingunGuyHealth",999);
+			TakeActorInventory(targetTID,"RevenantHealth",999);
+			TakeActorInventory(targetTID,"HellKnightHealth",999);
+			TakeActorInventory(targetTID,"ArchvileHealth",999);
+			TakeActorInventory(targetTID,"ArachnotronHealth",999);
+			TakeActorInventory(targetTID,"MancubusHealth",999);
+			TakeActorInventory(targetTID,"PainElementalHealth",999);
+			TakeActorInventory(targetTID,"IconOfSinHealth",999);
+			TakeActorInventory(targetTID,"WolfensteinSSHealth",999);
+			TakeActorInventory(targetTID,"CommanderKeenHealth",999);
+			TakeActorInventory(targetTID,"ExplosiveBarrelHealth",999);
+		}
+		delay(1);
+	}
+}
+	
+int primary[64], secondary[64];
+script "DFHook" (void) {
+    int ok=ScriptCall("DFCombat","HookEnemy",PlayerNumber());
+    if(!ok) HudMessage(s:"NO HOOK TARGET"; HUDMSG_FADEOUT,258,CR_GRAY,0.5,0.69,0.5,0.2);
+    SetResultValue(ok);
+}
+script "DFChain" (void) NET {
+    int remain=ScriptCall("DFCombat","ChainDelay",PlayerNumber());
+    if(remain>0) {
+        HudMessage(s:"HOOK  ",d:(remain+34)/35,s:"s"; HUDMSG_FADEOUT,258,CR_GOLD,0.5,0.69,0.5,0.2);
+        terminate;
+    }
+    if(CheckInventory("DFChainRequest") || CheckInventory("DFGunActive") || CheckInventory("DFReeling")
+        || CheckInventory("DFFlurryActive") || CheckInventory("CrucibleEquipped") || CheckInventory("ExplosiveBarrelEquipped")
+        || GetActorZ(0)>GetActorFloorZ(0)+2.0 || GetActorProperty(0,APROP_Health)<=0) terminate;
+    GiveInventory("DFChainRequest",1);
+    Delay(12);
+    TakeInventory("DFChainRequest",1);
+}
+script "DFPunchWait" (int kick) {
+    SetResultValue(ScriptCall("DFCombat","PunchWait",PlayerNumber(),kick));
+}
+script "DFMeleeStrike" (int impact) {
+    SetResultValue(ScriptCall("DFCombat","MeleeStrike",PlayerNumber(),impact));
+}
+script "DFBuffer" (int kind) {
+    int slot = PlayerNumber();
+    if(kind==0) {primary[slot]=0; secondary[slot]=0; SetResultValue(0);}
+    // A held finisher needs a recovery window even while either mouse button stays down.
+    else if(CheckInventory("DFChainRequest") || CheckInventory("DFKickRequest") || CheckInventory("DFGunRequest") ||
+            CheckInventory("GrappleAction") || CheckInventory("DFFlurryRequest") ||
+            (CheckInventory("DFCharge")==60 && (GetPlayerInput(-1,INPUT_BUTTONS) & (BT_USER3|BT_USER4))))
+        SetResultValue(kind==5 && !CheckInventory("cantAttack") && !CheckInventory("isJumping")
+            && !CheckInventory("ExplosiveBarrelEquipped") && !CheckInventory("CrucibleEquipped"));
+    else if(kind==5) SetResultValue(0);
+    else if(kind==1) SetResultValue(primary[slot]>Timer());
+    else if(kind==2) SetResultValue(secondary[slot]>Timer());
+    else if(kind==3 || kind==4) {
+        int held=GetPlayerInput(-1,INPUT_BUTTONS);
+        SetResultValue(((kind==3 && (held & BT_ATTACK) && !(held & BT_ALTATTACK))
+            || (kind==4 && (held & BT_ALTATTACK) && !(held & BT_ATTACK)))
+            && !CheckInventory("CrucibleEquipped") && !CheckInventory("ExplosiveBarrelEquipped")
+            && !CheckInventory("PlayerJump"));
+    }
+}
+script "DFThrowAngle" (void) {
+    int f = GetPlayerInput(-1,INPUT_FORWARDMOVE);
+    if(f<0) SetResultValue(28);
+    else if(f>0) SetResultValue(-12);
+    else SetResultValue(8);
+}
+Script "PlayerMovement" ENTER {
+	int x, y, z, speed, regen, keys, fresh;
+    int slot = PlayerNumber();
+	while(true){
+		keys = GetPlayerInput(-1, INPUT_BUTTONS);
+        fresh = keys & ~GetPlayerInput(-1, INPUT_OLDBUTTONS);
+        if(fresh & BT_ATTACK) primary[slot] = Timer()+GetCVar("df_buffer");
+        if(fresh & BT_ALTATTACK) secondary[slot] = Timer()+GetCVar("df_buffer");
+        x = GetActorVelX(0);
+		y = GetActorVelY(0);
+		z = GetActorVelZ(0)>>16;
+		speed = FixedMul(x, x) + FixedMul(y, y);
+		if (GetPlayerInput(-1, INPUT_BUTTONS) & BT_JUMP) {
+			GiveInventory ("PlayerJump",1);
+		} else {
+			TakeInventory ("PlayerJump",1);
+		}
+		if (speed>200000 && CheckInventory("cantAttack")<=0) {
+			GiveInventory("PlayerRunning",1);
+		} else {
+			TakeInventory ("FlyingKickAction",1);
+			TakeInventory("PlayerRunning",1);
+		}
+		if(GetCVar("df_healthRegen") && GetActorProperty(0,APROP_Health)>0 && speed <= 0 && Timer()>=regen){
+			ScriptCall("DFCombat","HealFighter",PlayerNumber(),1,0);
+			regen = Timer()+19;
+		}
+		Delay(1);
+	}
+}
+Script "PlayerStates" (int stateNumber) NET {
+    // Weapon poses run synchronously. Keep movement out of active attacks.
+    if(CheckInventory("DFGunActive") || CheckInventory("DFFlurryActive") || CheckInventory("DFReeling")) terminate;
+    if((stateNumber==1 || stateNumber==2) && CheckInventory("cantAttack")) terminate;
+	if(stateNumber == 64) SetActorState(0,"DFLift",TRUE);
+    if(stateNumber == 63) SetActorState(0,"DFBreaker",TRUE);
+    if(stateNumber == 1){
+		SetActorState (0, "UnnarmedSpawn", TRUE);
+	}
+	if(stateNumber == 2){
+		SetActorState (0, "Running", TRUE);
+	}
+	if(stateNumber == 3){
+		SetActorState (0, "Jump", TRUE);
+	}
+	if(stateNumber == 4){
+		SetActorState (0, "Falling", TRUE);
+	}
+	if(stateNumber == 5){
+		SetActorState (0, "Landing", TRUE);
+	}
+	if(stateNumber == 6){
+		SetActorState (0, "Knockdown", TRUE);
+	}
+	if(stateNumber == 7){
+		SetActorState (0, "KnockdownFalling", TRUE);
+	}
+	if(stateNumber == 8){
+		SetActorState (0, "KnockdownLanding", TRUE);
+	}
+	if(stateNumber == 9){
+		SetActorState (0, "GetUp", TRUE);
+	}
+	if(stateNumber == 10){
+		SetActorState (0, "Attack1", TRUE);
+	}
+	if(stateNumber == 11){
+		SetActorState (0, "Attack2", TRUE);
+	}
+	if(stateNumber == 12){
+		SetActorState (0, "Attack3", TRUE);
+	}
+	if(stateNumber == 13){
+		SetActorState (0, "Attack4", TRUE);
+	}
+	if(stateNumber == 14){
+		SetActorState (0, "Attack5", TRUE);
+	}
+	if(stateNumber == 15){
+		SetActorState (0, "Attack6", TRUE);
+	}
+	if(stateNumber == 16){
+		SetActorState (0, "JumpAttack1", TRUE);
+	}
+	if(stateNumber == 17){
+		SetActorState (0, "JumpAttack2", TRUE);
+	}
+	if(stateNumber == 18){
+		SetActorState (0, "Death1", TRUE);
+	}
+	if(stateNumber == 19){
+		SetActorState (0, "Death2", TRUE);
+	}
+	if(stateNumber == 20){
+		SetActorState (0, "Taunt", TRUE);
+	}
+	if(stateNumber == 21){
+		SetActorState (0, "ExplosiveBarrelPickup", TRUE);
+	}
+	if(stateNumber == 22){
+		SetActorState (0, "ExplosiveBarrelSpawn", TRUE);
+	}
+	if(stateNumber == 23){
+		SetActorState (0, "ExplosiveBarrelRunning", TRUE);
+	}
+	if(stateNumber == 24){
+		SetActorState (0, "ExplosiveBarrelJump", TRUE);
+	}
+	if(stateNumber == 25){
+		SetActorState (0, "ExplosiveBarrelFalling", TRUE);
+	}
+	if(stateNumber == 26){
+		SetActorState (0, "ExplosiveBarrelLanding", TRUE);
+	}
+	if(stateNumber == 27){
+		SetActorState (0, "ExplosiveBarrelThrow", TRUE);
+	}
+	if(stateNumber == 28){
+		SetActorState (0, "ExplosiveBarrelThrow2", TRUE);
+	}
+	if(stateNumber == 29){
+		SetActorState (0, "ExplosiveBarrelTaunt", TRUE);
+	}
+	if(stateNumber == 30){
+		SetActorState (0, "ExplosiveBarrelLaydown", TRUE);
+	}
+	if(stateNumber == 31){
+		SetActorState (0, "CruciblePickup", TRUE);
+	}
+	if(stateNumber == 32){
+		SetActorState (0, "CrucibleSpawn", TRUE);
+	}
+	if(stateNumber == 33){
+		SetActorState (0, "CrucibleRunning", TRUE);
+	}
+	if(stateNumber == 34){
+		SetActorState (0, "CrucibleJump", TRUE);
+	}
+	if(stateNumber == 35){
+		SetActorState (0, "CrucibleFalling", TRUE);
+	}
+	if(stateNumber == 36){
+		SetActorState (0, "CrucibleLanding", TRUE);
+	}
+	if(stateNumber == 37){
+		SetActorState (0, "CrucibleAttack1", TRUE);
+	}
+	if(stateNumber == 38){
+		SetActorState (0, "CrucibleAttack2", TRUE);
+	}
+	if(stateNumber == 39){
+		SetActorState (0, "CrucibleAttack3", TRUE);
+	}
+	if(stateNumber == 40){
+		SetActorState (0, "CrucibleAttack4", TRUE);
+	}
+	if(stateNumber == 41){
+		SetActorState (0, "CrucibleJumpAttack", TRUE);
+	}
+	if(stateNumber == 42){
+		SetActorState (0, "CrucibleJumpAttackFalling", TRUE);
+	}
+	if(stateNumber == 43){
+		SetActorState (0, "CrucibleJumpAttackLanding", TRUE);
+	}
+	if(stateNumber == 44){
+		SetActorState (0, "CrucibleThrow", TRUE);
+	}
+	if(stateNumber == 45){
+		SetActorState (0, "CrucibleThrow2", TRUE);
+	}
+	if(stateNumber == 46){
+		SetActorState (0, "CrucibleRun2", TRUE);
+	}
+	if(stateNumber == 47){
+		SetActorState (0, "CrucibleAttack5", TRUE);
+	}
+	if(stateNumber == 48){
+		SetActorState (0, "CrucibleAttack6", TRUE);
+	}
+	if(stateNumber == 49){
+		SetActorState (0, "CrucibleAttack7", TRUE);
+	}
+	if(stateNumber == 50){
+		SetActorState (0, "Attack7", TRUE);
+	}
+	if(stateNumber == 51){
+		SetActorState (0, "Attack8", TRUE);
+	}
+	if(stateNumber == 52){
+		SetActorState (0, "Attack9", TRUE);
+	}
+	if(stateNumber == 53){
+		SetActorState (0, "Attack10", TRUE);
+	}
+	if(stateNumber == 54){
+		SetActorState (0, "Grapple", TRUE);
+	}
+	if(stateNumber == 55){
+		SetActorState (0, "Grappling", TRUE);
+	}
+	if(stateNumber == 56){
+		SetActorState (0, "GrappleFail", TRUE);
+	}
+	if(stateNumber == 57){
+		SetActorState (0, "GrappleExecution", TRUE);
+	}
+	if(stateNumber == 58){
+		SetActorState (0, "GrappleThrow", TRUE);
+	}
+	if(stateNumber == 59){
+		SetActorState (0, "FlyingKick", TRUE);
+	}
+	if(stateNumber == 60){
+		SetActorState (0, "BackDash", TRUE);
+	}
+	if(stateNumber == 61){
+		SetActorState (0, "CrucibleBackDash", TRUE);
+	}
+	if(stateNumber == 62){
+		SetActorState (0, "DesperateAttack", TRUE);
+	}
+}
+Script "PickupItems" (int color) {
+    // Health and armor already have world effects. Avoid a persistent view blend.
+    if(color==3) terminate;
+    if(color==1 || color==6) FadeRange(255,0,0,0.10,0,0,0,0,0.2);
+    if(color==2) FadeRange(0,255,0,0.10,0,0,0,0,0.2);
+    if(color>=7 && color<=12) FadeRange(255,220,0,0.12,0,0,0,0,0.2);
+	if(color == 7){
+		ActivatorSound("keycardPickup",127);
+		HudMessage(s:"Blue Keycard";HUDMSG_FADEINOUT | HUDMSG_LOG, 905, CR_BLUE, 0.5, 0.26, 1.5, 0.35);
+		Delay(2);
+	}
+	if(color == 8){
+		ActivatorSound("keycardPickup",127);
+		HudMessage(s:"Red Keycard";HUDMSG_FADEINOUT | HUDMSG_LOG, 905, CR_RED, 0.5, 0.26, 1.5, 0.35);
+		Delay(2);
+	}
+	if(color == 9){
+		ActivatorSound("keycardPickup",127);
+		HudMessage(s:"Yellow Keycard";HUDMSG_FADEINOUT | HUDMSG_LOG, 905, CR_YELLOW, 0.5, 0.26, 1.5, 0.35);
+		Delay(2);
+	}
+	if(color == 10){
+		ActivatorSound("skullPickup",127);
+		HudMessage(s:"Blue Skull";HUDMSG_FADEINOUT | HUDMSG_LOG, 905, CR_RED, 0.5, 0.26, 1.5, 0.35);
+		Delay(2);
+	}
+	if(color == 11){
+		ActivatorSound("skullPickup",127);
+		HudMessage(s:"Red Skull";HUDMSG_FADEINOUT | HUDMSG_LOG, 905, CR_RED, 0.5, 0.26, 1.5, 0.35);
+		Delay(2);
+	}
+	if(color == 12){
+		ActivatorSound("skullPickup",127);
+		HudMessage(s:"Yellow Skull";HUDMSG_FADEINOUT | HUDMSG_LOG, 905, CR_YELLOW, 0.5, 0.26, 1.5, 0.35);
+		Delay(2);
+	}
+
+}
+//******************* CAMERA ************************
+
+
+int camTID[64];
+function void startView(void) {
+    int slot = PlayerNumber();
+    int cam = UniqueTID();
+    if(!ActivatorTID()) Thing_ChangeTID(0,UniqueTID());
+    if(!SpawnForced("DFEView",GetActorX(0),GetActorY(0),GetActorZ(0),cam)) return;
+    camTID[slot]=cam;
+    SetUserVariable(cam,"user_owner",slot);
+    ChangeCamera(cam,0,0);
+}
+script "CameraMain" ENTER {
+    startView();
+    while(GetActorProperty(0,APROP_Health)>0) {
+        if(CheckInventory("DFChanged")) {
+            TakeInventory("DFChanged",1);
+            ACS_NamedExecuteAlways("DFMonitor",0,camTID[PlayerNumber()],ActivatorTID());
+        }
+        Delay(1);
+    }
+}
+script "RemoveCamera" DEATH {
+    generation++;
+    targetingEnemy=0;
+    ChangeCamera(0,0,0);
+}
+
+// Only a victim that actually entered the successful hold can be finished.
+script "DFHold" (void) {
+    int owner = GetActorProperty(0, APROP_TargetTID);
+    if(!owner) terminate;
+    for(int age=0;age<78;age++) {
+        if(GetActorProperty(0,APROP_Health)<=0 || !CheckActorInventory(owner,"Grappled")) terminate;
+        if(CheckActorInventory(owner,"DFImpact")) {
+            TakeActorInventory(owner,"DFImpact",1);
+            if(CheckActorInventory(owner,"DFLiftMode")) SetActorState(0,"DFLaunch",TRUE);
+            else SetActorState(0,"DFCrush",TRUE);
+            terminate;
+        }
+        Delay(1);
+    }
+}
+
+script "DFAnnounce" (void) {
+    SetHudSize(640,400,1);
+    SetFont("BIGFONT");
+    if(CheckInventory("DFSwordReady")) {
+        HudMessage(s:"CRUCIBLE READY"; HUDMSG_FADEINOUT,251,CR_ORANGE,320.0,283.0,1.8,0.06,0.38);
+        SetFont("SMALLFONT");
+        HudMessage(k:"+user3",s:"  THROW     ",k:"+user4",s:"  DASH SLASH"; HUDMSG_FADEINOUT,252,CR_WHITE,320.0,300.0,1.8,0.06,0.4);
+        terminate;
+    }
+    HudMessage(s:"FINISHER READY"; HUDMSG_FADEINOUT,251,CR_GOLD,320.0,283.0,1.3,0.06,0.38);
+    SetFont("SMALLFONT");
+    HudMessage(k:"+user3",s:"  THROW     ",k:"+user4",s:"  FLURRY"; HUDMSG_FADEINOUT,252,CR_WHITE,320.0,300.0,1.3,0.06,0.4);
+}
+script "DFSpend" (int rapid) {
+    int kind=ScriptCall("DFCombat","Commit",PlayerNumber(),rapid);
+    if(kind) {
+        HudMessage(s:"";HUDMSG_PLAIN,251,CR_WHITE,0,0,0);
+        HudMessage(s:"";HUDMSG_PLAIN,252,CR_WHITE,0,0,0);
+        GiveInventory("cantAttack",1);
+        primary[PlayerNumber()] = 0;
+    }
+    SetResultValue(kind);
+}
+
+script "DFChaingun" (void) NET {
+    if(CheckInventory("DFPower")<150 || CheckInventory("DFGunActive") ||
+       CheckInventory("CrucibleEquipped") || CheckInventory("ExplosiveBarrelEquipped")) terminate;
+    GiveInventory("DFGunRequest",1);
+}
+script "DFGunReady" (int kind) {
+    str weapon="PISTOL";
+    if(kind==2) weapon="CHAINSAW";
+    if(kind==3) weapon="SHOTGUN";
+    if(kind==4) weapon="SUPER SHOTGUN";
+    if(kind==5) weapon="CHAINGUN";
+    if(kind==6) weapon="ROCKET LAUNCHER";
+    if(kind==7) weapon="PLASMA RIFLE";
+    if(kind==8) weapon="BFG 9000";
+    SetHudSize(640,400,1);
+    SetFont("BIGFONT");
+    HudMessage(s:weapon,s:" READY"; HUDMSG_FADEINOUT,253,CR_LIGHTBLUE,320.0,327.0,1.15,0.06,0.4);
+    for(int t=0;t<57;t++) {
+        Delay(1);
+        if(!CheckInventory("DFChoice")) {
+            HudMessage(s:"";HUDMSG_PLAIN,253,CR_WHITE,0,0,0);
+            terminate;
+        }
+    }
+}
+
+Script "DFHeal" (int points,int multiplier) {
+    SetResultValue(ScriptCall("DFCombat","HealFighter",PlayerNumber(),points,multiplier));
+}
+
+script "DFHurricane" (void) NET {
+    if(CheckInventory("DFKickRequest") || CheckInventory("DFGunActive") || CheckInventory("DFFlurryActive")
+        || CheckInventory("DFReeling") || CheckInventory("ExplosiveBarrelEquipped") || CheckInventory("CrucibleEquipped")
+        || GetActorZ(0)>GetActorFloorZ(0)+2.0 || GetActorProperty(0,APROP_Health)<=10) terminate;
+    GiveInventory("DFKickRequest",1);
+    Delay(6);
+    TakeInventory("DFKickRequest",1);
+}
+script "DFSpin" (int impact) {
+    if(impact) ScriptCall("DFCombat","SpinHit",PlayerNumber());
+    else SetActorProperty(0,APROP_Health,GetActorProperty(0,APROP_Health)-10);
+    SetResultValue(0);
+}
+script "DFDash" (int phase) {
+    SetResultValue(ScriptCall("DFCombat","DashStep",PlayerNumber(),phase));
+}

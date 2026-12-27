@@ -1,0 +1,578 @@
+Model MuzzleFX1 { 
+	PITCHFROMMOMENTUM
+	Scale 15 15 15
+	Path "Models/Blood/"
+	Model 0 "hitModel.md3"
+	AngleOffset 0
+	PitchOffset 0
+	RollOffset 15
+	SKIN 0 "Muzzle1.png"
+	FrameIndex MZZL A 0 0
+	SKIN 0 "Muzzle2.png"
+	FrameIndex MZZL B 0 0
+	SKIN 0 "Muzzle3.png"
+	FrameIndex MZZL C 0 0
+	SKIN 0 "Muzzle4.png"
+	FrameIndex MZZL D 0 0
+	SKIN 0 "Muzzle5.png"
+	FrameIndex MZZL E 0 0
+	SKIN 0 "Muzzle6.png"
+	FrameIndex MZZL F 0 0
+	SKIN 0 "Muzzle7.png"
+	FrameIndex MZZL G 0 0
+}
+Model MuzzleFX2 { 
+	PITCHFROMMOMENTUM
+	Scale 15 15 15
+	Path "Models/Blood/"
+	Model 0 "hitModel.md3"
+	AngleOffset 0
+	PitchOffset 45
+	RollOffset 30
+	SKIN 0 "Muzzle1.png"
+	FrameIndex MZZL A 0 0
+	SKIN 0 "Muzzle2.png"
+	FrameIndex MZZL B 0 0
+	SKIN 0 "Muzzle3.png"
+	FrameIndex MZZL C 0 0
+	SKIN 0 "Muzzle4.png"
+	FrameIndex MZZL D 0 0
+	SKIN 0 "Muzzle5.png"
+	FrameIndex MZZL E 0 0
+	SKIN 0 "Muzzle6.png"
+	FrameIndex MZZL F 0 0
+	SKIN 0 "Muzzle7.png"
+	FrameIndex MZZL G 0 0
+}
+Model MuzzleFX3 { 
+	PITCHFROMMOMENTUM
+    Scale 15 15 15
+    Path "Models/Blood/"
+    Model 0 "hitModel.md3"
+    AngleOffset 0
+	PitchOffset 0
+	RollOffset 45
+    SKIN 0 "Muzzle1.png"
+	FrameIndex MZZL A 0 0
+	SKIN 0 "Muzzle2.png"
+	FrameIndex MZZL B 0 0
+	SKIN 0 "Muzzle3.png"
+	FrameIndex MZZL C 0 0
+	SKIN 0 "Muzzle4.png"
+	FrameIndex MZZL D 0 0
+	SKIN 0 "Muzzle5.png"
+	FrameIndex MZZL E 0 0
+	SKIN 0 "Muzzle6.png"
+	FrameIndex MZZL F 0 0
+	SKIN 0 "Muzzle7.png"
+	FrameIndex MZZL G 0 0
+}
+Model MuzzleFX4 { 
+	PITCHFROMMOMENTUM
+	Scale 15 15 15
+	Path "Models/Blood/"
+	Model 0 "hitModel.md3"
+	AngleOffset 0
+	PitchOffset 45
+	RollOffset 60
+	SKIN 0 "Muzzle1.png"
+	FrameIndex MZZL A 0 0
+	SKIN 0 "Muzzle2.png"
+	FrameIndex MZZL B 0 0
+	SKIN 0 "Muzzle3.png"
+	FrameIndex MZZL C 0 0
+	SKIN 0 "Muzzle4.png"
+	FrameIndex MZZL D 0 0
+	SKIN 0 "Muzzle5.png"
+	FrameIndex MZZL E 0 0
+	SKIN 0 "Muzzle6.png"
+	FrameIndex MZZL F 0 0
+	SKIN 0 "Muzzle7.png"
+	FrameIndex MZZL G 0 0
+}
+Model Slash1FX { 
+	INTERPOLATEDOUBLEDFRAMES
+	IGNORETRANSLATION
+   Scale -3 3 3
+   Path "Models/SlashFX/"
+   Model 0 "slashModel.md3"
+   AngleOffset 0
+   PitchOffset 70
+   RollOffset 0
+   Offset 0 0 0
+   SKIN 0 "SlashEffect1.png"
+   FrameIndex SLFX A 0 0
+   SKIN 0 "SlashEffect2.png"
+   FrameIndex SLFX B 0 0
+   SKIN 0 "SlashEffect3.png"
+   FrameIndex SLFX C 0 0
+   SKIN 0 "SlashEffect4.png"
+   FrameIndex SLFX D 0 0
+   SKIN 0 "SlashEffect5.png"
+   FrameIndex SLFX E 0 0
+   SKIN 0 "SlashEffect6.png"
+   FrameIndex SLFX F 0 0
+   SKIN 0 "SlashEffect7.png"
+   FrameIndex SLFX G 0 0
+   SKIN 0 "SlashEffect8.png"
+   FrameIndex SLFX H 0 0
+}
+Model Slash2FX { 
+	INTERPOLATEDOUBLEDFRAMES
+	IGNORETRANSLATION
+   Scale 3 3 3
+   Path "Models/SlashFX/"
+   Model 0 "slashModel.md3"
+   AngleOffset 270
+   PitchOffset 90
+   RollOffset 0
+   Offset 0 0 0
+   SKIN 0 "SlashEffect1.png"
+   FrameIndex SLFX A 0 0
+   SKIN 0 "SlashEffect2.png"
+   FrameIndex SLFX B 0 0
+   SKIN 0 "SlashEffect3.png"
+   FrameIndex SLFX C 0 0
+   SKIN 0 "SlashEffect4.png"
+   FrameIndex SLFX D 0 0
+   SKIN 0 "SlashEffect5.png"
+   FrameIndex SLFX E 0 0
+   SKIN 0 "SlashEffect6.png"
+   FrameIndex SLFX F 0 0
+   SKIN 0 "SlashEffect7.png"
+   FrameIndex SLFX G 0 0
+   SKIN 0 "SlashEffect8.png"
+   FrameIndex SLFX H 0 0
+}
+Model Slash3FX { 
+	INTERPOLATEDOUBLEDFRAMES
+	IGNORETRANSLATION
+   Scale -3 3 3
+   Path "Models/SlashFX/"
+   Model 0 "slashModel.md3"
+   AngleOffset -80
+   PitchOffset 20
+   RollOffset 70
+   Offset 30 10 40
+   SKIN 0 "SlashEffect1.png"
+   FrameIndex SLFX A 0 0
+   SKIN 0 "SlashEffect2.png"
+   FrameIndex SLFX B 0 0
+   SKIN 0 "SlashEffect3.png"
+   FrameIndex SLFX C 0 0
+   SKIN 0 "SlashEffect4.png"
+   FrameIndex SLFX D 0 0
+   SKIN 0 "SlashEffect5.png"
+   FrameIndex SLFX E 0 0
+   SKIN 0 "SlashEffect6.png"
+   FrameIndex SLFX F 0 0
+   SKIN 0 "SlashEffect7.png"
+   FrameIndex SLFX G 0 0
+   SKIN 0 "SlashEffect8.png"
+   FrameIndex SLFX H 0 0
+}
+Model Slash4FX { 
+	INTERPOLATEDOUBLEDFRAMES
+	IGNORETRANSLATION
+   Scale 3 3 3
+   Path "Models/SlashFX/"
+   Model 0 "slashModel.md3"
+   AngleOffset -80
+   PitchOffset 30
+   RollOffset 0
+   Offset 40 20 40
+   SKIN 0 "SlashEffect1.png"
+   FrameIndex SLFX A 0 0
+   SKIN 0 "SlashEffect2.png"
+   FrameIndex SLFX B 0 0
+   SKIN 0 "SlashEffect3.png"
+   FrameIndex SLFX C 0 0
+   SKIN 0 "SlashEffect4.png"
+   FrameIndex SLFX D 0 0
+   SKIN 0 "SlashEffect5.png"
+   FrameIndex SLFX E 0 0
+   SKIN 0 "SlashEffect6.png"
+   FrameIndex SLFX F 0 0
+   SKIN 0 "SlashEffect7.png"
+   FrameIndex SLFX G 0 0
+   SKIN 0 "SlashEffect8.png"
+   FrameIndex SLFX H 0 0
+}
+
+Model SpecialKickFX { 
+	INTERPOLATEDOUBLEDFRAMES
+	IGNORETRANSLATION
+	Scale -3 3 3
+	Path "Models/SlashFX/"
+	Model 0 "slashModel.md3"
+	AngleOffset 0
+	PitchOffset 70
+	RollOffset 0
+	Offset 0 0 0
+	SKIN 0 "DesperateEffect1.png"
+	FrameIndex SLFX A 0 0
+	SKIN 0 "DesperateEffect2.png"
+	FrameIndex SLFX B 0 0
+	SKIN 0 "DesperateEffect3.png"
+	FrameIndex SLFX C 0 0
+	SKIN 0 "DesperateEffect4.png"
+	FrameIndex SLFX D 0 0
+	SKIN 0 "DesperateEffect5.png"
+	FrameIndex SLFX E 0 0
+	SKIN 0 "DesperateEffect6.png"
+	FrameIndex SLFX F 0 0
+	SKIN 0 "DesperateEffect7.png"
+	FrameIndex SLFX G 0 0
+	SKIN 0 "DesperateEffect8.png"
+	FrameIndex SLFX H 0 0
+}
+Model PunchFX {
+	Scale -2 .25 .2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model PunchFX2 {
+	Scale -2 .25 .2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model PunchFX3 {
+	Scale -2 .25 .2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model PunchFX4 {
+	Scale -2 .25 .2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model PunchFX5 {
+	Scale -2 .25 .2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model PunchFX6 {
+	Scale -3 .5 .4
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model PunchFX7 {
+	Scale -2 .25 .2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model PunchFX8 {
+	Scale 2 .5 .75
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model BodyCheckFX {
+	Scale 2 .5 .75
+	Offset -8 0 8
+    PitchOffset 0
+	Path "Models/SlashFX/"
+	Model 0 "bodyCheckFX.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "WaveFX.png"
+	FrameIndex BCFX A 0 0
+	FrameIndex BCFX B 0 1
+	FrameIndex BCFX C 0 2
+	FrameIndex BCFX D 0 3
+	FrameIndex BCFX E 0 4
+	FrameIndex BCFX F 0 5
+	FrameIndex BCFX G 0 6
+	FrameIndex BCFX H 0 7
+}
+Model NewBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat1.png"
+	FrameIndex BSPT A 0 0
+}
+Model NewBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat2.png"
+	FrameIndex BSPT B 0 0
+}
+Model NewBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat3.png"
+	FrameIndex BSPT C 0 0
+}
+Model NewBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    AngleOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat4.png"
+	FrameIndex BSPT D 0 0
+}
+Model NewBloodSpotCeiling {
+	Scale 3 3 3
+	Offset 0 0 60
+	PitchOffset 180
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "CorpseDecal.png"
+	FrameIndex BSPT A 0 0
+}
+Model SmallBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat1.png"
+	FrameIndex BSPT A 0 0
+}
+Model SmallBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat2.png"
+	FrameIndex BSPT B 0 0
+}
+Model SmallBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat3.png"
+	FrameIndex BSPT C 0 0
+}
+Model SmallBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    AngleOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat4.png"
+	FrameIndex BSPT D 0 0
+}
+
+Model SmallBloodSpot {
+	Scale 2 2 2
+	Offset 0 0 0
+    AngleOffset 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+    PITCHFROMMOMENTUM
+	SurfaceSkin 0 0 "bsplat4.png"
+	FrameIndex BSPT D 0 0
+}
+Model NewExplosiveBarrel { 
+	Scale 1 1 1
+	Offset 0 0 0
+    PitchOffset 0
+	Path "Models/Props/"
+	Model 0 "explosiveBarrel.md3"
+	SurfaceSkin 0 0 "barrelTexture.png"
+	FrameIndex BAR1 A 0 0
+}
+Model ExplosiveBarrelBodyProjectile {
+	Scale 1 1 1
+	Offset 0 0 -10
+    PitchOffset 0
+	Path "Models/Props/"
+	Model 0 "explosiveBarrel.md3"
+	ROTATING
+	Rotation-Speed 10
+	Rotation-Vector 15 5 10
+	SurfaceSkin 0 0 "barrelTexture.png"
+	FrameIndex BAR1 A 0 0
+}
+Model ExplosiveBarrelThrown {
+	Scale 1 1 1
+	Offset 0 0 -10
+    PitchOffset 0
+	Path "Models/Props/"
+	Model 0 "explosiveBarrel.md3"
+	ROTATING
+	Rotation-Speed 10
+	Rotation-Vector 15 5 10
+	SurfaceSkin 0 0 "barrelTexture.png"
+	FrameIndex BAR1 A 0 0
+}
+Model CruciblePickup {
+	Scale 1 1 1
+	Offset 0 0 16
+    PitchOffset 90
+	Path "Models/Weapons/"
+	Model 0 "crucible.md3"
+	ROTATING
+	Rotation-Speed 3
+	SurfaceSkin 0 0 "crucibleTexture.png"
+	FrameIndex CRCB A 0 0
+}
+Model CruciblePickup2 {
+	Scale 1 1 1
+	Offset 0 0 16
+    PitchOffset 90
+	Path "Models/Weapons/"
+	Model 0 "crucible.md3"
+	ROTATING
+	Rotation-Speed 3
+	SurfaceSkin 0 0 "crucibleTexture.png"
+	FrameIndex CRCB A 0 0
+}
+Model CrucibleThrown {
+	Scale 1 1 1
+	Offset 0 0 8
+    PitchOffset 100
+	Path "Models/Weapons/"
+	Model 0 "crucible.md3"
+	ROTATING
+	Rotation-Speed 20
+	Rotation-Vector 20 0 20
+	SurfaceSkin 0 0 "crucibleTexture.png"
+	FrameIndex CRCB A 0 0
+}
+Model CrucibleThrown2 {
+	Scale 1 1 1
+	Offset 0 0 8
+    PitchOffset 100
+	Path "Models/Weapons/"
+	Model 0 "crucible.md3"
+	ROTATING
+	Rotation-Speed 20
+	Rotation-Vector 20 0 20
+	SurfaceSkin 0 0 "crucibleTexture.png"
+	FrameIndex CRCB A 0 0
+}
+Model CrucibleProp {
+	Scale 1 1 1
+	Offset 0 0 2
+    PitchOffset 0
+	Path "Models/Weapons/"
+	Model 0 "crucible.md3"
+	SurfaceSkin 0 0 "crucibleTexture.png"
+	FrameIndex CRCB A 0 0
+}
+Model LockOnFloorWarp { 
+	Scale .5 .5 .5
+	Offset 0 0 0
+	Path "Models/Blood/"
+	Model 0 "BloodSpot.md3"
+	SurfaceSkin 0 0 "LockOnFloor.png"
+	FrameIndex LCKN B 0 0
+}

@@ -1,0 +1,20 @@
+Graphic DFETITLE, 688, 573
+{
+    XScale 6.4
+    YScale 7.7
+    Patch DFELOGO, 0, 0
+}
+
+Graphic DFECRED, 192, 96
+{
+    XScale 3
+    YScale 3.6
+    Patch DFTUIN, 0, 0
+}
+
+Graphic DFART, 1672, 941
+{
+    XScale 1.032
+    Patch TITLEPIC, 0, 0
+}
+

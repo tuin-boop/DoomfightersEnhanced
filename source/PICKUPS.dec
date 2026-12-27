@@ -1,0 +1,343 @@
+ACTOR DamageFlash : CustomInventory {
+	Inventory.Amount 1
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		TNT1 A 0
+	Pickup:
+	    TNT1 A 1 A_GiveToTarget("DamageFlashPlayer",1) 
+		Stop
+	}
+}
+ACTOR DamageFlashPlayer : CustomInventory {
+	Inventory.Amount 1
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		TNT1 A 0
+	Pickup:
+	    TNT1 A 0 A_SpawnItemEx("NewBlood",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+	    TNT1 A 1 A_PlaySound("DoomguyPain")
+	    TNT1 A 1 ACS_NamedExecuteAlways("PickupItems",0,6)
+		Stop
+	}
+}
+ACTOR SourceLightSpawner : CustomInventory {
+	Inventory.Amount 1
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		TNT1 A 0
+	Pickup:
+		TNT1 AAA 0 A_SpawnItemEx("LightSource",0,0,Random(6,12),Random(6,-6),Random(6,-6),Random(4,6))
+		Stop
+	}
+}
+ACTOR LightSource {
+	Scale 1
+	Radius 4
+	Height 4
+	-CANPASS
+	-COUNTKILL
+	-SOLID
+	+NOTRIGGER
+	+NODAMAGE
+	+NOGRAVITY
+	+NOBLOCKMAP
+	+NOCLIP
+	+NOTIMEFREEZE
+	+THRUACTORS
+	+NODECAL
+	+MTHRUSPECIES
+	Species "Player"
+	States {
+	Spawn:
+		LGHS A 1 A_Warp(AAPTR_TARGET, 0, 0, 0, 0, WARPF_WARPINTERPOLATION|WARPF_NOCHECKPOSITION|WARPF_STOP)
+		Loop
+	}
+}
+ACTOR NewHealthBonus : CustomInventory replaces HealthBonus {
+	Inventory.Amount 1
+	Inventory.MaxAmount 300
+	States {
+	Spawn:
+		BON1 BAB 3
+		BON1 C 18
+		Loop
+	Pickup:
+        TNT1 A 0 A_JumpIf(!ACS_NamedExecuteWithResult("DFHeal",1,2),"PickupFail")
+	    TNT1 A 0
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,3)
+		TNT1 A 0 A_GiveInventory("ScorePoint",10)
+	    TNT1 AAAAA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION) 
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewStimpack : CustomInventory replaces Stimpack {
+	Inventory.Amount 1
+	Inventory.MaxAmount 100
+	States {
+	Spawn:
+		STIM A -1
+		Stop
+	Pickup:
+        TNT1 A 0 A_JumpIf(!ACS_NamedExecuteWithResult("DFHeal",10,1),"PickupFail")
+    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,3)
+		TNT1 A 0 A_GiveInventory("ScorePoint",25)
+	    TNT1 AAAAAAAAAA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewMedikit : CustomInventory replaces Medikit {
+	Inventory.Amount 1
+	Inventory.MaxAmount 100
+	States {
+	Spawn:
+		MEDI A -1
+		Stop
+	Pickup:
+        TNT1 A 0 A_JumpIf(!ACS_NamedExecuteWithResult("DFHeal",25,1),"PickupFail")
+    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,3)
+		TNT1 A 0 A_GiveInventory("ScorePoint",25)
+	    TNT1 AAAAAAAAAA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewSoulsphere : NewHealthBonus replaces Soulsphere {
+	Inventory.Amount 100
+	Inventory.MaxAmount 200
+	States {
+	Spawn:
+		SOUL ABCDCB 6 Bright
+		Loop
+	Pickup:
+        TNT1 A 0 A_JumpIf(!ACS_NamedExecuteWithResult("DFHeal",100,2),"PickupFail")
+	    TNT1 A 0
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,3)
+		TNT1 A 0 A_GiveInventory("ScorePoint",250)
+	    TNT1 AAAAAAAAAA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewArmorBonus : NewHealthBonus replaces ArmorBonus {
+	+COUNTITEM
+	+INVENTORY.ALWAYSPICKUP
+	Inventory.Amount 1
+	Inventory.MaxAmount 200
+	States {
+	Spawn:
+		BON2 BCB 3
+		BON2 A 18
+		Loop
+	Pickup:
+        TNT1 A 0 A_JumpIf(!ACS_NamedExecuteWithResult("DFHeal",1,2),"PickupFail")
+	    TNT1 A 0
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,3)
+		TNT1 A 0 A_GiveInventory("ScorePoint",10)
+	    TNT1 AAAAA 1 A_SpawnItemEx("GreenCross",Random(-6,6),Random(-6,6),Random(6,12),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION) 
+		Stop
+	}
+}
+ACTOR NewGreenArmor : NewHealthBonus replaces GreenArmor {
+	Inventory.Amount 25
+	Inventory.MaxAmount 200
+	States {
+	Spawn:
+		ARM1 A 6
+		ARM1 B 7 Bright
+		Loop
+	Pickup:
+        TNT1 A 0 A_JumpIf(!ACS_NamedExecuteWithResult("DFHeal",25,2),"PickupFail")
+	    TNT1 A 0
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,3)
+		TNT1 A 0 A_GiveInventory("ScorePoint",50)
+	    TNT1 AAAAAAAAAA 1 A_SpawnItemEx("GreenCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION) 
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewBlueArmor : NewHealthBonus replaces BlueArmor {
+	Inventory.Amount 50
+	Inventory.MaxAmount 200
+	States {
+	Spawn:
+		ARM2 A 6
+		ARM2 B 7 Bright
+		Loop
+	Pickup:
+        TNT1 A 0 A_JumpIf(!ACS_NamedExecuteWithResult("DFHeal",50,2),"PickupFail")
+	    TNT1 A 0
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,3)
+		TNT1 A 0 A_GiveInventory("ScorePoint",100)
+	    TNT1 AAAAAAAAAA 1 A_SpawnItemEx("BlueCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION) 
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewMegasphereHealth : CustomInventory replaces MegasphereHealth {
+  Inventory.Amount 100
+  Inventory.MaxAmount 300
+	States {
+	Spawn:
+		MEGA ABCD 6 Bright
+		Loop
+	Pickup:
+        TNT1 A 0 A_JumpIf(!ACS_NamedExecuteWithResult("DFHeal",200,2),"PickupFail")
+	    TNT1 A 0
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,3)
+		TNT1 A 0 A_GiveInventory("ScorePoint",500)
+	    TNT1 AA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("GreenCross",Random(-6,6),Random(-6,6),Random(-6,6),0,0,Random(10,20)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("BlueCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("GreenCross",Random(-6,6),Random(-6,6),Random(-6,6),0,0,Random(10,20)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("BlueCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("GreenCross",Random(-6,6),Random(-6,6),Random(-6,6),0,0,Random(10,20)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("BlueCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("GreenCross",Random(-6,6),Random(-6,6),Random(-6,6),0,0,Random(10,20)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("BlueCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("RedCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("GreenCross",Random(-6,6),Random(-6,6),Random(-6,6),0,0,Random(10,20)*.1,0,SXF_NOCHECKPOSITION)
+	    TNT1 AA 1 A_SpawnItemEx("BlueCross",Random(-12,12),Random(-12,12),Random(24,48),0,0,Random(5,10)*.1,0,SXF_NOCHECKPOSITION)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+
+ACTOR NewBlueCard : CustomInventory replaces BlueCard {
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		BKEY A 10
+		BKEY B 5 Bright
+		Loop
+	Pickup:
+	    TNT1 A 0
+	    TNT1 A 0 A_JumpIfInventory("NewBlueCard",1,"PickupFail")
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,7)
+		TNT1 A 0 A_GiveInventory("BlueCard",1)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewRedCard : CustomInventory replaces RedCard {
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		RKEY A 10
+		RKEY B 5 Bright
+		Loop
+	Pickup:
+	    TNT1 A 0
+	    TNT1 A 0 A_JumpIfInventory("NewRedCard",1,"PickupFail")
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,8)
+		TNT1 A 0 A_GiveInventory("RedCard",1)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewYellowCard : CustomInventory replaces YellowCard {
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		YKEY A 10
+		YKEY B 5 Bright
+		Loop
+	Pickup:
+	    TNT1 A 0
+	    TNT1 A 0 A_JumpIfInventory("NewYellowCard",1,"PickupFail")
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,9)
+		TNT1 A 0 A_GiveInventory("YellowCard",1)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewBlueSkull : CustomInventory replaces BlueSkull {
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		BSKU A 10
+		BSKU B 5 Bright
+		Loop
+	Pickup:
+	    TNT1 A 0
+	    TNT1 A 0 A_JumpIfInventory("NewBlueSkull",1,"PickupFail")
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,10)
+		TNT1 A 0 A_GiveInventory("BlueSkull",1)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewRedSkull : CustomInventory replaces RedSkull {
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		RSKU A 10
+		RSKU B 5 Bright
+		Loop
+	Pickup:
+	    TNT1 A 0
+	    TNT1 A 0 A_JumpIfInventory("NewRedSkull",1,"PickupFail")
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,11)
+		TNT1 A 0 A_GiveInventory("RedSkull",1)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}
+ACTOR NewYellowSkull : CustomInventory replaces YellowSkull {
+	Inventory.MaxAmount 1
+	+INVENTORY.ALWAYSPICKUP
+	States {
+	Spawn:
+		YSKU A 10
+		YSKU B 5 Bright
+		Loop
+	Pickup:
+	    TNT1 A 0
+	    TNT1 A 0 A_JumpIfInventory("NewYellowSkull",1,"PickupFail")
+	    TNT1 A 0 ACS_NamedExecuteAlways("PickupItems",0,12)
+		TNT1 A 0 A_GiveInventory("YellowSkull",1)
+		Stop
+	PickupFail:
+		TNT1 A 0 
+		Fail
+	}
+}

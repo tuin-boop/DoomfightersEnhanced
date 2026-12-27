@@ -1,0 +1,109 @@
+1
+00:00:00,000 --> 00:00:04,900
+I've always liked the idea of playing
+Doom as a beat 'em up.
+
+2
+00:00:05,000 --> 00:00:09,900
+Turns out Edy Pagaza, also known as Zheg,
+had that idea years ago.
+
+3
+00:00:10,000 --> 00:00:14,900
+His mod was called Doom Fighters,
+and it was never quite finished.
+
+4
+00:00:15,000 --> 00:00:19,900
+I wanted to see how far I could take
+what Edy had already built.
+
+5
+00:00:20,000 --> 00:00:23,900
+That's how Doom Fighters Enhanced
+got started.
+
+6
+00:00:24,000 --> 00:00:28,900
+The first thing I worked on was
+how it feels to move between enemies.
+
+7
+00:00:29,000 --> 00:00:33,900
+I wanted to keep a fight going
+even when the demons spread out.
+
+8
+00:00:34,000 --> 00:00:38,900
+So now you can hold an attack
+and Doomguy will close the gap for you.
+
+9
+00:00:39,000 --> 00:00:43,900
+If you prefer to handle that yourself,
+you can turn the assists off.
+
+10
+00:00:44,000 --> 00:00:48,900
+I also wanted punches and kicks
+to feel useful in different situations.
+
+11
+00:00:49,000 --> 00:00:53,900
+Punches are quick enough to keep
+a single demon under pressure.
+
+12
+00:00:54,000 --> 00:00:58,900
+Kicks take a little longer, but they
+can catch a whole group in one swing.
+
+13
+00:00:59,000 --> 00:01:03,900
+The more hits you land, the more
+options you get to finish a fight.
+
+14
+00:01:04,000 --> 00:01:08,900
+My favorite is still throwing one demon
+straight into another.
+
+15
+00:01:09,000 --> 00:01:13,900
+I wanted the guns to feel like a treat,
+so you earn them by fighting up close.
+
+16
+00:01:14,000 --> 00:01:18,900
+You never quite know what you'll get.
+The BFG only comes up 2% of the time.
+
+17
+00:01:19,000 --> 00:01:23,400
+You can also bring along a squad
+of up to three marines.
+
+18
+00:01:23,500 --> 00:01:28,400
+They can pull off their own combos,
+finishers and weapon specials.
+
+19
+00:01:28,500 --> 00:01:32,900
+For the look of the game, I went with
+Cheello's Voxel Doom.
+
+20
+00:01:33,000 --> 00:01:37,900
+I like how the monsters look in 3D
+when you're fighting them face to face.
+
+21
+00:01:38,000 --> 00:01:42,900
+A big thanks to Edy Pagaza for creating
+the original Doom Fighters.
+
+22
+00:01:43,000 --> 00:01:48,000
+Thanks for watching!
+Doom Fighters Enhanced by Tuin

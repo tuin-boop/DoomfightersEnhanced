@@ -1,0 +1,90 @@
+// Retain the MODELDEF class names but remove both map pickups on spawn.
+ACTOR CruciblePickup replaces Berserk {
+    States {
+    Spawn:
+        TNT1 A 0
+        Stop
+    }
+}
+ACTOR CrucibleThrown : ExplosiveBarrelBodyProjectile {
+	Radius 24
+	Height 24
+	Speed 30
+	Damage (10)
+	Species "Player"
+	DeathSound ""
+	Projectile
+	-NOGRAVITY
+	+MTHRUSPECIES
+	+MISSILE
+	+DONTFALL
+	+CANBOUNCEWATER
+	+NOTELEPORT
+	+EXTREMEDEATH
+	+RIPPER
+	BounceFactor 0.1
+	Mass 400
+	Gravity 0.45
+	Scale 1
+	Obituary "%o exploded the fuck up"
+	States {
+	Spawn:
+		TNT1 A 0 A_PlaySound("CrucibleSwing")
+		TNT1 AA 0 A_SpawnItemEx("OrangeParticleSpawner", 0, 0, 0, 0, 0, 0, 0, 128) 
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,6),Random(-4,4),Random(-4,4),0,0,Random(1,2),0,SXF_NOCHECKPOSITION)
+		CRCB A 3
+		Loop
+	XDeath:
+	Death:
+		TNT1 A 0 A_NoBlocking
+		TNT1 A 0 A_PlaySound("CrucibleHit")
+		TNT1 A 1  
+		Stop
+    }
+}
+ACTOR CrucibleThrown2 : CrucibleThrown {
+	States {
+	Spawn:
+		TNT1 A 0 A_PlaySound("CrucibleSwing")
+		TNT1 AA 0 A_SpawnItemEx("OrangeParticleSpawner", 0, 0, 0, 0, 0, 0, 0, 128) 
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,6),Random(-4,4),Random(-4,4),0,0,Random(1,2),0,SXF_NOCHECKPOSITION)
+		CRCB A 3
+		Loop
+	XDeath:
+	Death:
+		TNT1 A 1 A_NoBlocking
+		TNT1 A 1 A_PlaySound("Explosion")
+		TNT1 A 1 A_SpawnItemEx("OrangeParticleSpawner", 0, 0, 0, 0, 0, 0, 0, 128) 
+		TNT1 AAA 0 A_CustomMissile("CrucibleParticleFX", 0, 0, random(0,360), 2, random(0,360))
+		TNT1 A 1 Radius_Quake(20,10,0,24,0)
+		TNT1 AAA 0 A_CustomMissile("SmokeFX2", 0, 0, random(0,360), 2, random(0,360))
+		TNT1 AAAA 0 A_SpawnItemEx("Debris",0,0,0,Random(4,-4),Random(4,-4),Random(4,8),0,128)
+		TNT1 AAA 0 A_CustomMissile("CrucibleParticleFX", 8, 0, random(0,360), 2, random(0,360))
+		TNT1 A 1 A_SpawnItemEx ("BarrelKaboom",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0)
+		TNT1 AAAA 0 A_CustomMissile ("ExplosionFlames", 0, 0, random (0, 360), 2, random (0, 360))
+		TNT1 AAA 0 A_CustomMissile("CrucibleParticleFX", 16, 0, random(0,360), 2, random(0,360))
+		TNT1 A 1 A_SpawnItem("BarrelExplosionSmokeColumn")
+		TNT1 A 1 Radius_Quake(20,10,0,24,0)
+		TNT1 A 0 A_Explode(20,64,0,1,64)
+		TNT1 AAA 0 A_CustomMissile("CrucibleParticleFX", 24, 0, random(0,360), 2, random(0,360))
+		Stop
+    }
+}
+ACTOR CrucibleProp {
+	Height 2
+	Radius 2
+	Scale 1
+	+CLIENTSIDEONLY
+	+CORPSE
+	+NOTELEPORT
+	+MOVEWITHSECTOR
+	+THRUACTORS
+	States { 
+	Spawn:
+		CRCB A -1
+		Stop
+	}
+}
+ACTOR CrucibleResistance : Ammo {
+	Inventory.MaxAmount 20
+}

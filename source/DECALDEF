@@ -1,0 +1,8 @@
+DECAL CorpseDecal {
+	Pic CRPSDCL1
+	X-scale 1
+	Y-scale 1
+	randomflipx
+	randomflipy
+	translucent .75
+}

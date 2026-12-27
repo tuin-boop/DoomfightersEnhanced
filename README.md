@@ -1,0 +1,40 @@
+# Doom Fighters Enhanced
+
+A third-person beat 'em up for Doom II. Chain punches, sweep a crowd with a kick, or hook an Arch-vile off its ledge and throw it into another demon.
+
+**[Download the playable PK3](https://github.com/tuin-boop/DoomfightersEnhanced/releases/latest/download/DoomFighters-Enhanced.pk3)** · [All releases](https://github.com/tuin-boop/DoomfightersEnhanced/releases)
+
+![Doom Fighters Enhanced](source/TITLEPIC.png)
+
+## Play
+
+1. Install UZDoom and supply your own Doom II IWAD (`DOOM2.WAD`). This single-player build was tested with UZDoom 5.0.3 and OpenGL.
+2. Load `DoomFighters-Enhanced.pk3` alongside Doom II. Voxel Doom 2.4 and the original mod are already included.
+3. Start a new game with hardware rendering and 3D models enabled. Open **Fighter Options** to adjust the camera, assists, squad and filters.
+
+With the files in the same folder on Windows, run
+
+```powershell
+.\uzdoom.exe -iwad DOOM2.WAD -file DoomFighters-Enhanced.pk3
+```
+
+The original practice maps are available with `map TEST1` and `map TEST2` in the console. Multiplayer is untested.
+
+## Controls
+
+See the [controls and gameplay guide](GUIDE.md) for all moves. Remap actions under **Fighter Options → Controls**. Running `exec controls.cfg` in the console applies the [optional preset](controls.cfg) and replaces the listed bindings.
+
+## Credits
+
+- **Edy Pagaza (Zheg)** created the original Doom Fighters v04b, including the Doomguy and Crucible models. See the [original credits](source/CREDITS) for the animation, camera and movement contributors.
+- **Tuin** developed the enhanced edition.
+- **Cheello** created Voxel Doom 2.4. This edition includes the voxel assets and adapts weapon models for held specials. The archive retains the Voxel Doom readme and [license](licenses/VoxelDoom.txt).
+
+## Build from source
+
+The repository contains the modifications and packaging tools. To play, use the compiled release above. To rebuild on Windows, use Python 3.12 and these inputs.
+
+1. Place the original `DoomFighters.v04b.pk3` in the repository root.
+2. Set `ACC_DIR` to the compiler folder containing `acc.exe`, `zcommon.acs` and the accompanying includes.
+3. Set `VOXEL_DOOM` to the full path of Cheello's `VoxelDoom_v2.4.pk3`.
+4. Run `python build.py`. This replaces the output `DoomFighters-Enhanced.pk3`, compiles ACS, packages the overrides and checks the archive against the original assets.

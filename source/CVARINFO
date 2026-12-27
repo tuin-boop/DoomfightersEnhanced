@@ -1,0 +1,19 @@
+//===================
+// Console Variables
+//===================
+
+user int df_marinePartner;
+user int df_healthRegen;
+user int df_noSlip;
+user int df_autocombos;
+Server NoArchive Bool sv_allowlockon = True;
+
+user int df_buffer = 5;
+
+user bool df_meleeaim = true;
+user bool df_autowalk = true;
+user bool df_specialtargets = true;
+user bool df_actioncam = true;
+
+user int df_filter = 0;
+server int df_maxblood = -1;

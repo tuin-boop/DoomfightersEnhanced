@@ -1,0 +1,24 @@
+
+Model DFFlare {
+    Path "Models/Doomguy/"
+    Model 0 "heat.md3"
+    SurfaceSkin 0 0 "heat.png"
+    USEACTORROLL
+    FrameIndex DFMZ A 0 0
+}
+
+Model DFIonFlash {
+    Path "Models/Doomguy/"
+    Model 0 "heat.md3"
+    SurfaceSkin 0 0 "ion.png"
+    USEACTORROLL
+    FrameIndex DFMZ A 0 0
+}
+
+Model DFNovaFlash {
+    Path "Models/Doomguy/"
+    Model 0 "heat.md3"
+    SurfaceSkin 0 0 "nova.png"
+    USEACTORROLL
+    FrameIndex DFMZ A 0 0
+}

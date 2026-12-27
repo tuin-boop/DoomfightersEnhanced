@@ -1,0 +1,364 @@
+StatusBar FullScreen, FullScreenOffsets, forcescaled {	
+	InInventory PlayerAlive {
+        DrawImage "DFDECK", 8, 8;
+        DrawImage "DFRIM", 13, 13;
+        DrawMugshot 5, 14, 14;
+        DrawString SMALLFONT, Grey, "Score", 51, 14, 0, alignment(left);
+        DrawNumber 7, SMALLFONT, GOLD, ScorePoint, fillzeros|alignment(right)|interpolate(100), 175, 14;
+        DrawBar "HP_BAR02", "HP_BAR01", Health, Horizontal, interpolate(10),51, 25;
+        InInventory DFOverHealth { DrawBar "HP_BAR04", "HP_BAR03", DFOverHealth, Horizontal, interpolate(10),51, 25; }
+        DrawNumber 5, CONSOLEFONT, WHITE, Health, alignment(left), 53, 25;
+        InInventory CrucibleEquipped {
+            DrawImage "CRCBAR00", 44, 34;
+            DrawBar "CRCBAR02", "CRCBAR01", CrucibleResistance, Horizontal,70, 34;
+        } Else {
+        DrawBar "DFWPN", "DFOFF", DFPower, Horizontal, interpolate(15), 100, 38;
+        InInventory DFChoice, 8 { DrawString SMALLFONT, LightBlue, "BFG", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 7 { DrawString SMALLFONT, LightBlue, "Plasma", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 6 { DrawString SMALLFONT, LightBlue, "Rocket", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 5 { DrawString SMALLFONT, LightBlue, "Chain", 74, 38, 0, alignment(center); } Else { DrawString SMALLFONT, Grey, "Gun", 74, 38, 0, alignment(center); } } } }
+        }
+        InInventory DFCharge,60 {
+            DrawImage "DFREADY", 51, 53;
+            InInventory DFSwordReady { DrawString SMALLFONT, Orange, "Crucible Ready", 115, 59, 0, alignment(center); }
+            Else { DrawString SMALLFONT, Gold, "Finisher Ready", 115, 59, 0, alignment(center); }
+        }
+		InInventory TargetIsZombieman {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", ZombiemanHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", ZombiemanHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC01", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Zombieman", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsShotgunGuy {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", ShotgunGuyHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", ShotgunGuyHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC02", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Shotgun Guy", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsDoomImp {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", DoomImpHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", DoomImpHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC03", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Imp", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsDemon {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", DemonHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", DemonHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC04", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Demon", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsSpectre {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", SpectreHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", SpectreHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC05", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Spectre", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsBaronOfHell {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", BaronOfHellHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", BaronOfHellHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC06", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Baron of Hell", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsLostSoul {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", LostSoulHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", LostSoulHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC07", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Lost Soul", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsCacodemon {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", CacodemonHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", CacodemonHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC08", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Cacodemon", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsCyberdemon {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", CyberdemonHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", CyberdemonHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC09", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Cyberdemon", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsSpiderMastermind {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", SpiderMastermindHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", SpiderMastermindHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC10", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Spider Mastermind", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsChaingunGuy {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", ChaingunGuyHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", ChaingunGuyHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC11", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Chaingun Guy", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsRevenant {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", RevenantHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", RevenantHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC12", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Revenant", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsHellKnight {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", HellKnightHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", HellKnightHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC13", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Hell Knight", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsArchvile {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", ArchvileHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", ArchvileHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC14", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Archvile", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsArachnotron {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", ArachnotronHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", ArachnotronHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC15", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Arachnotron", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsMancubus {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", MancubusHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", MancubusHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC16", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Mancubus", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsPainElemental {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", PainElementalHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", PainElementalHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC17", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Pain Elemental", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsIconOfSin {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", IconOfSinHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", IconOfSinHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC18", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Icon of Sin", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsWolfensteinSS {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", WolfensteinSSHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", WolfensteinSSHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC19", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Wolfenstein SS", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsCommanderKeen {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", CommanderKeenHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", CommanderKeenHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC20", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Commander Keen", -53, 15, 0, alignment(right);
+		}	
+		InInventory TargetIsExplosiveBarrel {
+			DrawImage "DFTARGET", -180, 8;
+			DrawBar "HP_BAR07", "HP_BAR01", ExplosiveBarrelHealth, Horizontal, reverse|interpolate(5),-176, 27;
+			DrawBar "HP_BAR02", "HP_BAR01", ExplosiveBarrelHealth, Horizontal, reverse,-176, 27;
+			DrawImage "EN_PIC21", -30, 27, Center;		
+			DrawString SMALLFONT, White, "Explosive Barrel", -53, 15, 0, alignment(right);
+		}	
+		InInventory BlueCard {
+			DrawImage "STKEYS0", 14, 51; 
+		}	
+		InInventory YellowCard {
+			DrawImage "STKEYS1", 25, 51; 
+		}
+		InInventory RedCard {
+			DrawImage "STKEYS2", 36, 51; 
+		}		
+		InInventory BlueSkull {
+			DrawImage "STKEYS3", 14, 61; 
+		}	
+		InInventory YellowSkull{
+			DrawImage "STKEYS4", 25, 61; 
+		}	
+		InInventory RedSkull {
+			DrawImage "STKEYS5", 36, 61; 
+		}	
+		InInventory PowerIronFeet  {
+			DrawImage "RADPA0", 14, 42; 
+		}	
+		InInventory PowerLightAmp  {
+			DrawImage "INFRA0", 24, 43; 
+		}	
+		/*inInventory HitCombo, 2{
+			DrawNumber 2, BIGFONT, GOLD, HitCombo, alignment(center), 52, 64;
+			DrawString SCORE, LIGHTBLUE, "Hit Combo", 52, 84, 0, alignment(center);
+		}*/
+	}
+}
+
+StatusBar normal, forcescaled {
+    drawimage "STBAR", 0, 168;
+	InInventory PlayerAlive {
+		DrawNumber 7, SMALLFONT, GOLD, ScorePoint, fillzeros|alignment(left)|interpolate(100), 2, 178;
+		DrawString SMALLFONT, Grey, "Score", 32, 190, 0, alignment(center);
+		
+		InInventory CrucibleEquipped {
+			DrawImage "CRCBAR00", 76, 168; 
+			DrawBar "CRCBAR02", "CRCBAR01", CrucibleResistance, Horizontal,103, 168;
+		}
+		InInventory CrucibleEquipped { DrawString SMALLFONT, Grey, "Weapon", 108, 190, 0, alignment(center); }
+        Else {
+        DrawBar "DCWPN", "DCOFF", DFPower, Horizontal, interpolate(15), 85, 183;
+        InInventory DFSwordReady { DrawString CONSOLEFONT, Orange, "Sword", 108, 189, 0, alignment(center); } Else InInventory DFCharge,60 { DrawString CONSOLEFONT, GOLD, "Ready", 108, 189, 0, alignment(center); }
+        InInventory DFChoice, 8 { DrawString CONSOLEFONT, LightBlue, "BFG", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 7 { DrawString CONSOLEFONT, LightBlue, "PLASMA", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 6 { DrawString CONSOLEFONT, LightBlue, "ROCKET", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 5 { DrawString CONSOLEFONT, LightBlue, "CHAIN", 108, 173, 0, alignment(center); } Else { DrawString CONSOLEFONT, Grey, "Weapon", 108, 173, 0, alignment(center); } } } }
+
+        }
+		DrawMugshot 5, 143, 168;
+		DrawNumber 5, SMALLFONT, DARKRED, Health, alignment(center), 201, 174;
+		DrawString SMALLFONT, Grey, "Health", 203, 190, 0, alignment(center);
+		
+		DrawBar "HP_BAR09", "HP_BAR08", Health, Horizontal, interpolate(10),181, 183;
+        InInventory DFOverHealth { DrawBar "HP_BAR11", "HP_BAR10", DFOverHealth, Horizontal, interpolate(10),181, 183; }
+		
+		InInventory TargetIsZombieman {
+			DrawNumber 3, SMALLFONT, DARKRED, ZombiemanHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", ZombiemanHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Zombie", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsShotgunGuy {
+			DrawNumber 3, SMALLFONT, DARKRED, ShotgunGuyHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", ShotgunGuyHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Shotgun", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsDoomImp {
+			DrawNumber 3, SMALLFONT, DARKRED, DoomImpHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", DoomImpHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Imp", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsDemon {
+			DrawNumber 3, SMALLFONT, DARKRED, DemonHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", DemonHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Demon", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsSpectre {
+			DrawNumber 3, SMALLFONT, DARKRED, SpectreHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", SpectreHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Spectre", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsBaronOfHell {
+			DrawNumber 3, SMALLFONT, DARKRED, BaronOfHellHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", BaronOfHellHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Baron", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsLostSoul {
+			DrawNumber 3, SMALLFONT, DARKRED, LostSoulHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", LostSoulHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "L. Soul", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsCacodemon {
+			DrawNumber 3, SMALLFONT, DARKRED, CacodemonHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", CacodemonHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Caco", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsCyberdemon {
+			DrawNumber 3, SMALLFONT, DARKRED, CyberdemonHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", CyberdemonHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Cyber", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsSpiderMastermind {
+			DrawNumber 3, SMALLFONT, DARKRED, SpiderMastermindHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", SpiderMastermindHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Spider M.", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsChaingunGuy {
+			DrawNumber 3, SMALLFONT, DARKRED, ChaingunGuyHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", ChaingunGuyHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Chaingun", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsRevenant {
+			DrawNumber 3, SMALLFONT, DARKRED, RevenantHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", RevenantHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Revenant", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsHellKnight {
+			DrawNumber 3, SMALLFONT, DARKRED, HellKnightHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", HellKnightHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "H. Knight", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsArchvile {
+			DrawNumber 3, SMALLFONT, DARKRED, ArchvileHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", ArchvileHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Archvile", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsArachnotron {
+			DrawNumber 3, SMALLFONT, DARKRED, ArachnotronHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", ArachnotronHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Arach.", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsMancubus {
+			DrawNumber 3, SMALLFONT, DARKRED, MancubusHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", MancubusHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Mancubus", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsPainElemental {
+			DrawNumber 3, SMALLFONT, DARKRED, PainElementalHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", PainElementalHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Pain E.", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsIconOfSin {
+			DrawNumber 3, SMALLFONT, DARKRED, IconOfSinHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", IconOfSinHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Icon", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsWolfensteinSS {
+			DrawNumber 3, SMALLFONT, DARKRED, WolfensteinSSHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", WolfensteinSSHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "W.SS", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsCommanderKeen {
+			DrawNumber 3, SMALLFONT, DARKRED, CommanderKeenHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", CommanderKeenHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Keen", 286, 190, 0, alignment(center);
+		}	
+		InInventory TargetIsExplosiveBarrel {
+			DrawNumber 3, SMALLFONT, DARKRED, ExplosiveBarrelHealth, alignment(center), 283, 174;
+			DrawBar "HP_BAR09", "HP_BAR08", ExplosiveBarrelHealth, Horizontal, reverse,263, 183;
+			DrawString SMALLFONT, Grey, "Barrel", 286, 190, 0, alignment(center);
+		}	
+		
+		
+		InInventory BlueCard {
+			DrawImage "STKEYS0", 232, 171; 
+		}	
+		InInventory YellowCard {
+			DrawImage "STKEYS1", 232, 181; 
+		}
+		InInventory RedCard {
+			DrawImage "STKEYS2", 232, 191; 
+		}		
+		InInventory BlueSkull {
+			DrawImage "STKEYS3", 244, 171; 
+		}	
+		InInventory YellowSkull{
+			DrawImage "STKEYS4", 244, 181; 
+		}	
+		InInventory RedSkull {
+			DrawImage "STKEYS5", 244, 191; 
+		}	
+		InInventory PowerIronFeet  {
+			DrawImage "RADPA0", 143, 193; 
+		}	
+		InInventory PowerLightAmp  {
+			DrawImage "INFRA0", 153, 193; 
+		}	
+	}
+}
+statusbar inventory {
+    drawinventorybar Doom, 7, INDEXFONT, 50, 170;
+}
+
+statusbar inventoryfullscreen {
+    drawinventorybar Doom, translucent, 7, INDEXFONT, 50, 170;
+}

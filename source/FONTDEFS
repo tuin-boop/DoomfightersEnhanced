@@ -1,0 +1,10 @@
+
+SMALLFONT {
+	Template fnt1_%03d
+}
+BIGFONT {
+	Template fnt2_%03d
+}
+SCORE {
+	Template fnt3_%03d
+}

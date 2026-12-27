@@ -1,0 +1,10 @@
+*.ini
+*.o
+*.pk3
+log-*.txt
+Saves/
+__pycache__/
+
+/frames/
+/arsenal-frames/
+/arsenal[0-9]*/

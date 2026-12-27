@@ -1,0 +1,2195 @@
+ACTOR DoomguyWeapon : Weapon replaces Fist {
+	Tag "Doomguy"
+	+WEAPON.NOAUTOFIRE
+	+INVENTORY.UNDROPPABLE
+	States {
+	Deselect:
+		TNT1 AAAAAAAAAAAAAA 0 A_Lower
+		Wait
+	Select:
+		TNT1 AAAAAAAAAAAAAA 0 A_Raise
+		Wait
+    Ready:
+        TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",1)
+		TNT1 A 0 A_ChangeFlag(NOPAIN,FALSE)
+		TNT1 A 0 A_ChangeFlag(GHOST,FALSE)
+		TNT1 A 0 A_TakeInventory("SetInvulnerable",1)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+		TNT1 A 0 A_JumpIfInventory("cantAttack",1,"NoReady")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+        TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_TakeInventory("Autocombo",10)
+		TNT1 A 0 A_TakeInventory("Attack1",1)
+		TNT1 A 0 A_TakeInventory("Attack2",1)
+		TNT1 A 0 A_TakeInventory("Attack3",1)
+		TNT1 A 0 A_TakeInventory("Attack4",1)
+		TNT1 A 0 A_TakeInventory("Attack5",1)
+		TNT1 A 0 A_TakeInventory("Attack6",1)
+		TNT1 A 0 A_TakeInventory("Attack7",1)
+		TNT1 A 0 A_TakeInventory("Attack8",1)
+		TNT1 A 0 A_TakeInventory("Attack9",1)
+		TNT1 A 0 A_TakeInventory("Attack10",1)
+		TNT1 A 0 A_TakeInventory("JumpAttack1",1)
+		TNT1 A 0 A_TakeInventory("JumpAttack2",1)
+	    TNT1 A 0 A_TakeInventory("ThrowAction",1)
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("cantAttack",1,"NoReady")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",3),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",4),"AltFire")
+		DMG1 A 1 A_WeaponReady
+		DMG1 A 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,"Running")
+		Goto Ready+1
+	NoReady:
+		DMG1 A 1 A_WeaponReady(WRF_NOFIRE)
+		TNT1 A 0 A_JumpIfInventory("cantAttack",1,"NoReady")
+		Goto Ready
+	Running:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",2)
+		TNT1 A 0 A_ChangeFlag(NOPAIN,FALSE)
+		TNT1 A 0 A_ChangeFlag(GHOST,FALSE)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",3),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",4),"AltFire")
+		DMG1 G 1 A_WeaponReady
+		DMG1 G 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 G 1 A_WeaponReady
+		DMG1 G 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 H 1 A_WeaponReady
+		DMG1 H 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 H 1 A_WeaponReady
+		DMG1 H 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 I 1 A_WeaponReady
+		DMG1 I 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 I 1 A_WeaponReady
+		DMG1 I 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 J 1 A_WeaponReady
+		DMG1 J 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 J 1 A_WeaponReady
+		DMG1 J 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 K 1 A_WeaponReady
+		DMG1 K 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 K 1 A_WeaponReady
+		DMG1 K 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 L 1 A_WeaponReady
+		DMG1 L 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 L 1 A_WeaponReady
+		DMG1 L 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 M 1 A_WeaponReady
+		DMG1 M 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 M 1 A_WeaponReady
+		DMG1 M 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 N 1 A_WeaponReady
+		DMG1 N 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 N 1 A_WeaponReady
+		DMG1 N 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 O 1 A_WeaponReady
+		DMG1 O 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		DMG1 O 1 A_WeaponReady
+		DMG1 O 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto Ready
+		TNT1 A 0 A_GiveInventory("FlyingKickAction",1)
+		DMG1 P 1 A_WeaponReady
+		DMG1 P 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"Falling")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CruciblePickup")
+		TNT1 A 0 A_JumpIfInventory("DFFlurryRequest",1,"DFRapid")
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"Jump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"Taunt")
+        TNT1 A 0 A_JumpIfInventory("DFChainRequest",1,"DFChainStart")
+		TNT1 A 0 A_JumpIfInventory("DFKickRequest",1,"DFHurricaneStart")
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,"Running")
+		Goto Ready
+    DFGunStart:
+        TNT1 A 0 A_TakeInventory("DFGunRequest",1)
+        TNT1 A 0 A_GiveInventory("cantAttack",1)
+        TNT1 A 0 A_ChangeFlag(NOPAIN,TRUE)
+        TNT1 A 0 A_GiveInventory("DFGunActive",1)
+    DFGunWait:
+        TNT1 A 1
+        TNT1 A 0 A_JumpIfInventory("DFGunActive",1,"DFGunWait")
+        TNT1 A 0 A_TakeInventory("cantAttack",1)
+        TNT1 A 0 A_TakeInventory("DashAction",1)
+        TNT1 A 0 A_TakeInventory("GrappleAction",1)
+        TNT1 A 0 A_ChangeFlag(NOPAIN,FALSE)
+        Goto Ready
+    Jump:
+		TNT1 A 0 ThrustThingZ(0,40,0,0)
+		TNT1 A 0 A_PlaySound("Jump")
+		TNT1 A 0 A_GiveInventory("isJumping",1)
+		DMG1 Q 1 A_WeaponReady
+	    DMG1 Q 1 ACS_NamedExecuteWithResult("PlayerStates",3)
+		DMG1 RSTUVW 1 A_WeaponReady
+		TNT1 A 0 A_CheckFloor("Landing")
+		DMG1 XY 2 A_WeaponReady
+		TNT1 A 0 A_CheckFloor("Landing")
+		DMG1 Z 2 A_WeaponReady
+		TNT1 A 0 A_CheckFloor("Landing")
+		DMG1 [ 2 A_WeaponReady
+	Falling:
+		TNT1 A 0 A_GiveInventory("isJumping",1)
+		TNT1 A 0 A_GiveInventory("isFalling",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",4)
+		DMG1 ] 1 A_WeaponReady
+		DMG1 ] 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-1,"Landing")
+		Goto Falling+3
+	Landing:
+		DMG2 A 1 A_TakeInventory("isFalling",1)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",5)
+		TNT1 A 0 A_PlaySound("Landing",5)
+		DMG2 BC 2 A_WeaponReady
+		Goto Ready
+	Knockdown:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",6)
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,4)
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,1)
+		Goto Knockdown+7
+		TNT1 A 0 A_TakeInventory("CrucibleEquipped",1)
+		TNT1 A 0 A_FireCustomMissile("ExplosiveBarrelThrown",0,0,0,0,0,-8)
+		TNT1 A 0 A_TakeInventory("ExplosiveBarrelEquipped",1)
+		TNT1 A 0 A_FireCustomMissile("ExplosiveBarrelThrown",0,0,0,0,0,-8)
+		TNT1 A 0 A_ChangeFlag(NOPAIN,TRUE)
+		TNT1 A 0 A_ChangeFlag(GHOST,TRUE)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+		TNT1 A 0 A_GiveInventory("SetInvulnerable",1)
+		TNT1 A 0 ThrustThingZ(0,20,0,0)
+		DMG2 D 2 
+		DMG2 EFG 2
+		TNT1 A 0 A_CheckFloor("KnockdownFalling")
+		DMG2 HI 2
+		TNT1 A 0 A_CheckFloor("KnockdownFalling")
+		DMG2 JK 2
+	KnockdownFalling:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",7)
+		TNT1 A 0 A_GiveInventory("isKnockdownFalling",1)
+		DMG2 L 1 
+		DMG2 L 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-1,"Landing")
+		Goto KnockdownFalling+2
+	KnockdownLanding:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",8)
+		TNT1 A 0 A_PlaySound("HitMedium")
+		TNT1 A 0 A_TakeInventory("isKnockdownFalling",1)
+		DMG2 MNOOOOOOOO 2
+	GetUp:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",9)
+		DMG2 PQRSTU 2
+		TNT1 A 0 A_PlaySound("Jump")
+		DMG2 VWXYZ 2
+		TNT1 A 0 A_PlaySound("Landing")
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_TakeInventory("SetInvulnerable",1)
+		TNT1 A 0  A_ChangeFlag(NOPAIN,FALSE)
+		TNT1 A 0  A_ChangeFlag(GHOST,FALSE)
+		Goto Ready
+    DFYield:
+        TNT1 A 1
+        Goto Ready
+	Fire:
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",5),"DFYield")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",0),1)
+		TNT1 A 0 A_JumpIfInventory("isJumping",1,"JumpAttack1")
+		TNT1 A 0 A_JumpIfInventory("CrucibleAttack7",1,"CrucibleAttack7")
+		TNT1 A 0 A_JumpIfInventory("CrucibleAttack4",1,"CrucibleAttack4")
+		TNT1 A 0 A_JumpIfInventory("CrucibleAttack3",1,"CrucibleAttack3")
+		TNT1 A 0 A_JumpIfInventory("CrucibleAttack2",1,"CrucibleAttack2")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CrucibleAttack1")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelThrow")
+		TNT1 A 0 A_JumpIfInventory("Grappled",1,"GrappleThrow")
+		
+        TNT1 A 0 A_JumpIf(CallACS("DFPunchWait",0),"DFClosing")
+        Goto DFNormal
+    DFChainStart:
+        TNT1 A 0 A_TakeInventory("DFChainRequest",1)
+        TNT1 A 0 A_TakeInventory("DFChainLanded",1)
+        TNT1 A 0 A_JumpIf(CallACS("DFHook"),"DFReelWait")
+        Goto Ready
+    DFReelWait:
+        DMG3 D 1
+        TNT1 A 0 A_JumpIfInventory("DFReeling",1,"DFReelWait")
+        TNT1 A 0 A_JumpIfInventory("DFChainLanded",1,"DFChainPunch")
+        Goto Ready
+    DFChainPunch:
+        TNT1 A 0 A_TakeInventory("DFChainLanded",1)
+        Goto Attack1
+    DFClosing:
+        TNT1 A 0 A_GiveInventory("DFClosingTime",1)
+        DMG1 G 1 A_WeaponReady(WRF_NOPRIMARY)
+        TNT1 A 0 A_JumpIf(CallACS("DFPunchWait",0),"DFClosing")
+        TNT1 A 0 A_JumpIfInventory("DFClosingTime",5,"DFCloseEnd")
+        TNT1 A 0 A_TakeInventory("DFClosingTime",5)
+        Goto DFNormal
+    DFCloseEnd:
+        TNT1 A 0 A_TakeInventory("DFClosingTime",5)
+        Goto Ready
+    DFNormal:
+        TNT1 A 0 A_JumpIf(CallACS("Autocombos")==1,"Autocombos")
+		TNT1 A 0 A_JumpIfInventory("DesperateAttackAction",1,"DesperateAttack")
+		TNT1 A 0 A_JumpIfInventory("Attack3",1,"Attack3")
+		TNT1 A 0 A_JumpIfInventory("Attack2",1,"Attack2")
+		TNT1 A 0 A_JumpIfInventory("Attack10",1,"Attack10")
+		Goto Attack1
+	Autocombos:
+		TNT1 A 0 A_GiveInventory("Autocombo",1)
+		TNT1 A 0 A_JumpIfInventory("Autocombo",8,"Attack6")
+		TNT1 A 0 A_JumpIfInventory("Autocombo",7,"Attack10")
+		TNT1 A 0 A_JumpIfInventory("Autocombo",6,"Backdash")
+		TNT1 A 0 A_JumpIfInventory("Autocombo",5,"Attack5")
+		TNT1 A 0 A_JumpIfInventory("Autocombo",4,"Attack4")
+		TNT1 A 0 A_JumpIfInventory("Autocombo",3,"Attack10")
+		TNT1 A 0 A_JumpIfInventory("Autocombo",2,"Attack2")
+		TNT1 A 0 A_JumpIfInventory("Autocombo",1,"Attack1")
+	Attack1:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 A_GiveInventory("DesperateAttackAction",1)
+		TNT1 A 0 A_Recoil(GetCVar("df_autowalk") ? -3 : 0)
+        TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",10)
+        DMG3 A 1 A_WeaponReady(WRF_NOPRIMARY)
+	    DMG3 A 1
+		TNT1 A 0 A_SpawnItemEx("PunchFX",16,-12,36,2,0,0,0,SXF_NOCHECKPOSITION)
+		DMG3 BCD 1 A_WeaponReady(WRF_NOPRIMARY)
+	    TNT1 A 0 A_TakeInventory("DesperateAttackAction",1)
+		TNT1 A 0 A_PlaySound("Punches",5)
+		DMG3 D 1
+		TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",-1),1)
+		TNT1 A 0 A_SpawnItemEx("PunchFX",16,12,36,2,0,0,0,SXF_NOCHECKPOSITION)
+		DMG3 EFGH 1
+		DMG3 H 1
+		TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",-1),1)
+		DMG3 I 1
+		TNT1 A 0 A_GiveInventory("Attack10",1)
+		TNT1 A 0 A_GiveInventory("Attack2",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",1),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",2),"AltFire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",3),"Fire")
+		DMG3 JKLMNOP 1 A_WeaponReady
+		Goto Ready
+	Attack2:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+        TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",11)
+        DMG3 Q 1 A_Recoil(GetCVar("df_autowalk") ? -3 : 0)
+	    DMG3 Q 1
+		TNT1 A 0 A_PlaySound("Punches",5)
+		DMG3 RSTUVW 1
+		TNT1 A 0 A_SpawnItemEx("PunchFX2",20,-12,28,2,0,1,0,SXF_NOCHECKPOSITION)
+		DMG3 W 1
+		TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",-2),1)
+		TNT1 A 0 A_GiveInventory("Attack3",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",1),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",2),"AltFire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",3),"Fire")
+		DMG3 XYZ 1 A_WeaponReady
+		DMG4 ABCDEF 1 A_WeaponReady
+		Goto Ready
+	Attack3:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_TakeInventory("Attack9",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+        TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",12)
+        DMG4 G 1 A_Recoil(GetCVar("df_autowalk") ? -4 : 0)
+	    DMG4 G 1
+		TNT1 A 0 A_PlaySound("Punches",5)
+		DMG4 HIJKLM 1
+		TNT1 A 0 A_SpawnItemEx("PunchFX3",24,12,32,2,0,-1,15,SXF_NOCHECKPOSITION)
+		DMG4 M 1
+		TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",-3),1)
+		DMG4 NOP 1
+		TNT1 A 0 A_GiveInventory("Attack6",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		TNT1 A 0 A_JumpIf(CallACS("DFBuffer",3),"Ready")
+        DMG4 QRSTUVWXYZ 1 A_WeaponReady(WRF_NOPRIMARY)
+		DMG4 [ 1 A_WeaponReady(WRF_NOPRIMARY)
+		Goto Ready
+	AltFire:
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",5),"DFYield")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",0),1)
+		TNT1 A 0 A_JumpIfInventory("isJumping",1,"JumpAttack2")
+		TNT1 A 0 A_JumpIfInventory("CrucibleAttack7",1,"CrucibleAttack7")
+		TNT1 A 0 A_JumpIfInventory("CrucibleAttack6",1,"CrucibleAttack6")
+		TNT1 A 0 A_JumpIfInventory("CrucibleAttack5",1,"CrucibleAttack5")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CrucibleAttack1")
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelLaydown")
+		TNT1 A 0 A_JumpIfInventory("Grappled",1,"GrappleExecution")
+        TNT1 A 0 A_JumpIfInventory("DesperateAttackAction",1,"DesperateAttack")
+        TNT1 A 0 A_JumpIf(CallACS("DFPunchWait",1),"DFKickClosing")
+        TNT1 A 0 A_JumpIfInventory("FlyingKickAction",1,"FlyingKick")
+        Goto DFKickNext
+    DFKickClosing:
+        TNT1 A 0 A_GiveInventory("DFClosingTime",1)
+        DMG1 G 1 A_WeaponReady(WRF_NOSECONDARY)
+        TNT1 A 0 A_JumpIf(CallACS("DFPunchWait",1),"DFKickClosing")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",4),"DFKickNext")
+        TNT1 A 0 A_JumpIfInventory("DFClosingTime",5,"DFCloseEnd")
+    DFKickNext:
+        TNT1 A 0 A_TakeInventory("DFClosingTime",5)
+        TNT1 A 0 A_JumpIfInventory("Attack9",1,"Attack9")
+        TNT1 A 0 A_JumpIfInventory("Attack6",1,"Attack6")
+        TNT1 A 0 A_JumpIfInventory("Attack5",1,"Attack5")
+        TNT1 A 0 A_JumpIfInventory("Attack10",1,"Attack10")
+        TNT1 A 0 A_JumpIfInventory("Attack4",1,"Attack4")
+    DFStandingKick:
+        TNT1 A 0 A_Stop
+        TNT1 A 0 A_GiveInventory("cantAttack",1)
+        TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",0),1)
+        DMGR A 1 ACS_NamedExecuteWithResult("PlayerStates",59)
+        DMGR BCD 1
+        DMGR E 1 A_PlaySound("Punches",5)
+        TNT1 A 0 A_SpawnItemEx("PunchFX8",22,0,24,3,0,0,0,SXF_NOCHECKPOSITION)
+        TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",1),1)
+        TNT1 A 0 A_GiveInventory("Attack4",1)
+        DMGR FGHIJKLM 1
+        TNT1 A 0 A_TakeInventory("cantAttack",1)
+        TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",1),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",2),"AltFire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",4),"AltFire")
+        DMGR NO 1 A_WeaponReady
+        Goto Ready
+	Attack4:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 A_GiveInventory("DesperateAttackAction",1)
+        TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",13)
+        DMG5 A 1 A_WeaponReady(WRF_NOSECONDARY)
+	    DMG5 A 1
+		DMG5 BCDE 1 A_WeaponReady(WRF_NOSECONDARY)
+	    TNT1 A 0 A_TakeInventory("DesperateAttackAction",1)
+		TNT1 A 0 A_SpawnItemEx("PunchFX4",24,8,40,2,0,-2,15,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_PlaySound("Punches")
+		TNT1 A 0 A_Recoil(GetCVar("df_autowalk") ? -3 : 0)
+		DMG5 FGH 1
+		TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",2),1)
+		DMG5 IJKLMNOPQRS 1
+		TNT1 A 0 A_GiveInventory("Attack5",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",1),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",2),"AltFire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",4),"AltFire")
+		DMG5 TU 1 A_WeaponReady
+		Goto Ready
+	Attack5:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+        TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",14)
+        DMG5 V 1
+	    DMG5 V 1
+		DMG5 WXYZ 1
+		TNT1 A 0 A_SpawnItemEx("PunchFX5",0,-16,20,2,0,0,-65,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_PlaySound("Punches")
+		TNT1 A 0 A_Recoil(GetCVar("df_autowalk") ? -3 : 0)
+		TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",2),1)
+		DMG6 ABCDE 1
+        DMG6 FGHI 2
+		TNT1 A 0 A_GiveInventory("Attack6",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",1),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",2),"AltFire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",4),"AltFire")
+		DMG6 J 2 A_WeaponReady
+		Goto Ready
+	Attack6:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+        TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",15)
+        DMG6 K 1 A_Recoil(GetCVar("df_autowalk") ? -3 : 0)
+		TNT1 A 0 A_PlaySound("Punches",5)
+	    DMG6 K 1
+		DMG6 LMNO 1
+		TNT1 A 0 A_SpawnItemEx("PunchFX6",24,-16,32,3,0,1,-45,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_JumpIf(CallACS("DFMeleeStrike",3),1)
+		DMG6 PQRSTUVWXY 1
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		Goto Ready
+	Attack7:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGL A 1 A_Recoil(-3)
+		TNT1 A 0 A_PlaySound("Punches",5)
+	    DMGL A 1 ACS_NamedExecuteWithResult("PlayerStates",50)
+		DMGL BCDE 2
+		TNT1 A 0 A_FireCustomMissile("LightAttack",0,0,0,0,0)
+		DMGL FGH 2
+		TNT1 A 0 A_FireCustomMissile("LightAttack",0,0,0,0,0)
+	    TNT1 A 0 A_GiveInventory("Attack8",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",1),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",2),"AltFire")
+		DMGL IJKLMNO 1 A_WeaponReady
+		Goto Ready
+	Attack8:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGL P 1 
+	    DMGL P 1 ACS_NamedExecuteWithResult("PlayerStates",51)
+		DMGL QRST 1
+		TNT1 A 0 A_Recoil(-5)
+		TNT1 A 0 A_PlaySound("Punches",5)
+		DMGL UVW 2
+		TNT1 A 0 A_FireCustomMissile("LightAttack",0,0,0,0,0)
+		TNT1 A 0 A_PlaySound("Punches",5)
+		DMGL XYZ 1
+		TNT1 A 0 A_FireCustomMissile("LightAttack",0,0,0,0,0)
+		DMGL [ 2
+		DMGL ] 2
+		TNT1 A 0 A_PlaySound("Punches",5)
+		DMGM ABCD 2 
+		TNT1 A 0 A_FireCustomMissile("LightAttack",0,0,0,0,0)
+	    TNT1 A 0 A_GiveInventory("Attack9",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",1),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",2),"AltFire")
+		DMGM EFGHIJK 1 A_WeaponReady
+		Goto Ready
+	Attack9:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGM L 1 A_Recoil(-5)
+	    DMGM L 1 ACS_NamedExecuteWithResult("PlayerStates",52)
+		TNT1 A 0 A_PlaySound("Punches",5)
+		DMGM MNOPQRST 1
+		TNT1 A 0 A_SpawnItemEx("PunchFX4",24,8,40,2,0,-2,15,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_FireCustomMissile("HardAttack",0,0,0,0,0)
+		DMGM UVWXYZ 2
+		DMGM [ 2
+		DMGM ] 2
+		DMGN AB 2
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+		Goto Ready
+	Attack10:
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGN C 1 A_Recoil(-5)
+	    DMGN D 1 ACS_NamedExecuteWithResult("PlayerStates",53)
+		TNT1 A 0 A_PlaySound("Punches",5)
+		DMGN EFG 1
+		TNT1 A 0 A_SpawnItemEx("PunchFX7",16,-12,32,1,0,3,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_FireCustomMissile("Uppercut",0,0,0,0,0)
+		DMGN HIJKLM 1 
+	    TNT1 A 0 A_TakeInventory("Attack10",1)
+	    TNT1 A 0 A_GiveInventory("Attack6",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"Backdash")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",1),"Fire")
+        TNT1 A 0 A_JumpIf(CallACS("DFBuffer",2),"AltFire")
+		DMGN NOPQRS 1 A_WeaponReady
+		Goto Ready
+	JumpAttack1:
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelThrow2")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CrucibleJumpAttack")
+		DMG7 A 1
+		TNT1 A 0 A_PlaySound("Punches",5)
+	    DMG7 A 1 ACS_NamedExecuteWithResult("PlayerStates",16)
+		TNT1 A 0 A_SpawnItemEx("PunchFX4",24,8,32,2,0,-2,15,SXF_NOCHECKPOSITION)
+		DMG7 BCD 1
+		TNT1 A 0 A_FireCustomMissile("JumpPunch",0,0,0,0,0,-45)
+		DMG7 E 1
+		DMG7 F 1
+		DMG7 G 1
+		DMG7 H 1
+		DMG7 I 1
+		DMG7 J 1
+		Goto Falling
+	JumpAttack2:
+		TNT1 A 0 A_GiveInventory("isJumping",1)
+		TNT1 A 0 A_GiveInventory("isFalling",1)
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelThrow2")
+		TNT1 A 0 A_JumpIfInventory("CrucibleEquipped",1,"CrucibleJumpAttack")
+		DMG7 K 1
+		DMG7 K 1 ACS_NamedExecuteWithResult("PlayerStates",17)
+		DMG7 L 2
+		TNT1 A 0 A_PlaySound("Punches",5)
+		TNT1 A 0 A_FireCustomMissile("JumpKick",0,0,0,0,0,-75)
+		DMG7 M 2
+		TNT1 A 0 A_SpawnItemEx("PunchFX4",20,-12,0,2,0,-2,0,SXF_NOCHECKPOSITION)
+	    DMG7 N 1 
+		DMG7 O 1
+		DMG7 P 1
+		DMG7 Q 1
+		DMG7 R 1
+		DMG7 S 1
+		DMG7 T 1
+		DMG7 U 1
+		Goto Falling
+	FlyingKick:
+		DMGR A 1 A_LowGravity
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+		TNT1 A 0 ThrustThingZ(0,10,0,0)
+		TNT1 A 0 A_PlaySound("Punches",5)
+	    DMGR B 1 ACS_NamedExecuteWithResult("PlayerStates",59)
+		DMGR CDE 1 A_Recoil(-1)
+		TNT1 A 0 A_FireCustomMissile("FlyingKick",0,0,0,0,0,-15)
+		DMGR EFG 1 A_Gravity
+		TNT1 A 0 A_SpawnItemEx("PunchFX8",16,0,0,3,0,0,0,SXF_NOCHECKPOSITION)
+		DMGR HIJ 1
+		TNT1 A 0 A_CheckFloor(2)
+		TNT1 A 0 A_Jump(256,2)
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("FlyingKickAction",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGR KLMNO 1 A_WeaponReady
+		Goto Ready
+	Taunt:
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGT A 1
+	    DMGT A 1 ACS_NamedExecuteWithResult("PlayerStates",20)
+		DMGT BCDEFGHIJKLMNO 2
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGT PQRSTUVWXYZ 2
+		Goto Ready
+	Backdash:
+		DMGS A 1 A_PlaySound("Dash")
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",60)
+		TNT1 A 0 A_JumpIf(CallACS("DFDash",0),"DFAimedDash")
+        DMGS BCD 1 A_Recoil(-8)
+        Goto DFImpact
+    DFAimedDash:
+        DMGS BCD 1 ACS_NamedExecuteWithResult("DFDash",1)
+        TNT1 A 0 A_JumpIf(CallACS("DFDash",2),1)
+    DFImpact:
+		TNT1 A 0 A_SpawnItemEx("BodyCheckFX",0,0,0,2,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_FireCustomMissile("BodyCheckAttack",0,0,0,0,0)
+		DMGS EEE 2 A_Stop
+		TNT1 A 0 A_GiveInventory("Attack10",1)
+		TNT1 A 0 A_GiveInventory("Attack6",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_TakeInventory("DashAction",1)
+		TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		DMGS FGHIJ 1 A_WeaponReady
+		Goto Ready
+    DFHurricaneStart:
+        TNT1 A 0 A_TakeInventory("DFKickRequest",1)
+        TNT1 A 0 A_JumpIfHealthLower(11,"Ready")
+    DesperateAttack:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_JumpIfHealthLower(11,"Attack1")
+		TNT1 A 0 A_JumpIf(CallACS("DFSpin",0),1)
+		DMGS A 1 A_PlaySound("Special")
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+		TNT1 A 0 A_GiveInventory("DesperateAttackAction",1)
+		TNT1 A 0 A_GiveInventory("PowerTimeFreezer",1)
+		TNT1 A 0 A_SpawnItemEx("SpecialFX",0,0,32,0,0,0,0,SXF_NOCHECKPOSITION)
+		DMGU A 1 ACS_NamedExecuteWithResult("PlayerStates",62)
+	    DMGU B 1
+	    DMGU C 12 
+		TNT1 A 0 A_TakeInventory("PowerTimeFreezer",1)
+		TNT1 A 0 Radius_Quake(4,8,0,24,0)
+		DMGU DEFG 1 
+		TNT1 A 0 A_PlaySound("SpecialKick",5)
+		TNT1 A 0 A_SpawnItemEx("SpecialKickFX",0,0,40,2,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_JumpIf(CallACS("DFSpin",1),1)
+		DMGU HI 2
+		TNT1 A 0 A_SpawnItemEx("SpecialKickFX",0,0,40,2,0,0,90,SXF_NOCHECKPOSITION)
+		DMGU JK 2
+		TNT1 A 0 A_SpawnItemEx("SpecialKickFX",0,0,40,2,0,0,180,SXF_NOCHECKPOSITION)
+		DMGU LM 2
+		TNT1 A 0 A_SpawnItemEx("SpecialKickFX",0,0,40,2,0,0,270,SXF_NOCHECKPOSITION)
+		DMGU NOPQRST 1
+		TNT1 A 0 A_TakeInventory("DesperateAttackAction",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	Grapple:
+        TNT1 A 0 A_JumpIf(CallACS("DFSpend",0)==1,"GrappleThrow")
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingZombieman",1)
+		TNT1 A 0 A_TakeInventory("GrapplingShotgunGuy",1)
+		TNT1 A 0 A_TakeInventory("GrapplingDoomImp",1)
+		TNT1 A 0 A_TakeInventory("GrapplingDemon",1)
+		TNT1 A 0 A_TakeInventory("GrapplingSpectre",1)
+		TNT1 A 0 A_TakeInventory("GrapplingBaronOfHell",1)
+		TNT1 A 0 A_TakeInventory("GrapplingLostSoul",1)
+		TNT1 A 0 A_TakeInventory("GrapplingCacodemon",1)
+		TNT1 A 0 A_TakeInventory("GrapplingChaingunGuy",1)
+		TNT1 A 0 A_TakeInventory("GrapplingRevenant",1)
+		TNT1 A 0 A_TakeInventory("GrapplingHellKnight",1)
+		TNT1 A 0 A_TakeInventory("GrapplingArchvile",1)
+		TNT1 A 0 A_TakeInventory("GrapplingArachnotron",1)
+		TNT1 A 0 A_TakeInventory("GrapplingMancubus",1)
+		TNT1 A 0 A_TakeInventory("GrapplingPainElemental",1)
+		TNT1 A 0 A_TakeInventory("GrapplingWolfensteinSS",1)
+		TNT1 A 0
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    DMGO A 1 ACS_NamedExecuteWithResult("PlayerStates",54)
+		DMGO BC 1
+		TNT1 A 0 A_FireCustomMissile("GrappleMissile",0,0,0,0,0 )
+		DMGO DEFGH 1
+		TNT1 A 0 A_JumpIfInventory("ExplosiveBarrelEquipped",1,"ExplosiveBarrelPickup")
+		TNT1 A 0 A_JumpIfInventory("Grappled",1,"Grappling")
+		DMGO GFEDCBA 1
+		TNT1 A 0 A_TakeInventory("DashAction",1)
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+    DFRapid:
+        TNT1 A 0 A_TakeInventory("DFFlurryRequest",1)
+        TNT1 A 0 A_JumpIf(CallACS("DFSpend",1)==0,"Ready")
+        TNT1 A 0 A_ChangeFlag(NOPAIN,TRUE)
+    DFRapidWait:
+        TNT1 A 1
+        TNT1 A 0 A_JumpIfInventory("DFFlurryActive",1,"DFRapidWait")
+        TNT1 A 0 A_TakeInventory("GrappleAction",1)
+        TNT1 A 0 A_TakeInventory("DashAction",1)
+        TNT1 A 0 A_TakeInventory("cantAttack",1)
+        TNT1 A 0 A_JumpIfInventory("DFGunRequest",1,"DFGunStart")
+        Goto Ready
+    Grappling:
+        Goto GrappleThrow
+    GrappleFail:
+	    TNT1 A 0 A_Recoil(3)
+	    DMGO J 1 ACS_NamedExecuteWithResult("PlayerStates",56)
+		DMGO KLMNOPQRST 1
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleExecution:
+		TNT1 A 0 A_JumpIfInventory("GrapplingZombieman",1,16)
+		TNT1 A 0 A_JumpIfInventory("GrapplingShotgunGuy",1,15)
+		TNT1 A 0 A_JumpIfInventory("GrapplingDoomImp",1,14)
+		TNT1 A 0 A_JumpIfInventory("GrapplingDemon",1,13)
+		TNT1 A 0 A_JumpIfInventory("GrapplingSpectre",1,12)
+		TNT1 A 0 A_JumpIfInventory("GrapplingBaronOfHell",1,11)
+		TNT1 A 0 A_JumpIfInventory("GrapplingLostSoul",1,10)
+		TNT1 A 0 A_JumpIfInventory("GrapplingCacodemon",1,9)
+		TNT1 A 0 A_JumpIfInventory("GrapplingChaingunGuy",1,8)
+		TNT1 A 0 A_JumpIfInventory("GrapplingRevenant",1,7)
+		TNT1 A 0 A_JumpIfInventory("GrapplingHellKnight",1,6)
+		TNT1 A 0 A_JumpIfInventory("GrapplingArchvile",1,5)
+		TNT1 A 0 A_JumpIfInventory("GrapplingArachnotron",1,4)
+		TNT1 A 0 A_JumpIfInventory("GrapplingMancubus",1,3)
+		TNT1 A 0 A_JumpIfInventory("GrapplingPainElemental",1,2)
+		TNT1 A 0 A_JumpIfInventory("GrapplingWolfensteinSS",1,1)
+		Goto GrappleFail
+		TNT1 A 0 A_FireCustomMissile("GrappleExecution",0,0,0,0,0)
+	    DMGP A 2 ACS_NamedExecuteWithResult("PlayerStates",57)
+		DMGP BCDEFGHIJKLMNOPQR 2
+		TNT1 A 0 A_Recoil(-3)
+		DMGP STUVWXYZ 2
+		DMGP [ 2
+		DMGP ] 2
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrow:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_JumpIfInventory("GrapplingZombieman",1,"GrappleThrowZombieman")
+		TNT1 A 0 A_JumpIfInventory("GrapplingShotgunGuy",1,"GrappleThrowShotgunGuy")
+		TNT1 A 0 A_JumpIfInventory("GrapplingDoomImp",1,"GrappleThrowDoomImp")
+		TNT1 A 0 A_JumpIfInventory("GrapplingDemon",1,"GrappleThrowDemon")
+		TNT1 A 0 A_JumpIfInventory("GrapplingSpectre",1,"GrappleThrowSpectre")
+		TNT1 A 0 A_JumpIfInventory("GrapplingBaronOfHell",1,"GrappleThrowBaronOfHell")
+		TNT1 A 0 A_JumpIfInventory("GrapplingLostSoul",1,"GrappleThrowLostSoul")
+		TNT1 A 0 A_JumpIfInventory("GrapplingCacodemon",1,"GrappleThrowCacodemon")
+		TNT1 A 0 A_JumpIfInventory("GrapplingChaingunGuy",1,"GrappleThrowChaingunGuy")
+		TNT1 A 0 A_JumpIfInventory("GrapplingRevenant",1,"GrappleThrowRevenant")
+		TNT1 A 0 A_JumpIfInventory("GrapplingHellKnight",1,"GrappleThrowHellKnight")
+		TNT1 A 0 A_JumpIfInventory("GrapplingArchvile",1,"GrappleThrowArchvile")
+		TNT1 A 0 A_JumpIfInventory("GrapplingArachnotron",1,"GrappleThrowArachnotron")
+		TNT1 A 0 A_JumpIfInventory("GrapplingMancubus",1,"GrappleThrowMancubus")
+		TNT1 A 0 A_JumpIfInventory("GrapplingPainElemental",1,"GrappleThrowPainElemental")
+		TNT1 A 0 A_JumpIfInventory("GrapplingWolfensteinSS",1,"GrappleThrowWolfensteinSS")
+		Goto GrappleFail
+	GrappleThrowZombieman:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitZombieman",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("ZombiemanGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingZombieman",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowShotgunGuy:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitShotgunGuy",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("ShotgunGuyGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingShotgunGuy",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowDoomImp:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitDoomImp",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("DoomImpGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingDoomImp",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowDemon:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitDemon",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("DemonGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingDemon",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowSpectre:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitSpectre",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("SpectreGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingSpectre",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowBaronOfHell:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitBaronOfHell",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("BaronOfHellGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingBaronOfHell",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowLostSoul:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitLostSoul",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("LostSoulGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingLostSoul",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowCacodemon:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitCacodemon",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("CacodemonGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingCacodemon",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowChaingunGuy:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitChaingunGuy",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("ChaingunGuyGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingChaingunGuy",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowRevenant:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitRevenant",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("RevenantGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingRevenant",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowHellKnight:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitHellKnight",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("HellKnightGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingHellKnight",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowArchvile:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitArchvile",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("ArchvileGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingArchvile",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowArachnotron:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitArachnotron",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("ArachnotronGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingArachnotron",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowMancubus:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitMancubus",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("MancubusGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingMancubus",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowPainElemental:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitPainElemental",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("PainElementalGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingPainElemental",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	GrappleThrowWolfensteinSS:
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_SpawnItemEx("OrbitWolfensteinSS",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+        DMGQ A 2 ACS_NamedExecuteWithResult("PlayerStates",58)
+		DMGQ BCDEFGHI 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("WolfensteinSSGrappleProjectile",0,0,0,0,0,CallACS("DFThrowAngle"))
+		DMGQ JKLMNOPQRSTU 1
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("GrapplingWolfensteinSS",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	ExplosiveBarrelPickup:
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",21)
+		DMG9 ABCDEFGHIJ 2
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto ExplosiveBarrelReady
+	ExplosiveBarrelLaydown:
+		DMG9 J 1
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",30)
+		DMG9 J 1
+		DMG9 IH 2
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_TakeInventory("ExplosiveBarrelEquipped",1)
+		TNT1 A 0 A_SpawnItemEx("NewExplosiveBarrel",32,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+		DMG9 GFEDCBA 2
+		Goto Ready
+	ExplosiveBarrelReady:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",22)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+		DMG9 K 1 A_WeaponReady
+		DMG9 K 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,1)
+		Goto ExplosiveBarrelFalling
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,"ExplosiveBarrelRunning")
+		Goto ExplosiveBarrelReady+1
+	ExplosiveBarrelRunning:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",23)
+		TNT1 A 0 A_ChangeFlag(NOPAIN,FALSE)
+		TNT1 A 0 A_ChangeFlag(GHOST,FALSE)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 Q 1 A_WeaponReady
+		DMG9 Q 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 Q 1 A_WeaponReady
+		DMG9 Q 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 R 1 A_WeaponReady
+		DMG9 R 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 R 1 A_WeaponReady
+		DMG9 R 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 S 1 A_WeaponReady
+		DMG9 S 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 S 1 A_WeaponReady
+		DMG9 S 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 T 1 A_WeaponReady
+		DMG9 T 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 T 1 A_WeaponReady
+		DMG9 T 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 U 1 A_WeaponReady
+		DMG9 U 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 U 1 A_WeaponReady
+		DMG9 U 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 V 1 A_WeaponReady
+		DMG9 V 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 V 1 A_WeaponReady
+		DMG9 V 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 W 1 A_WeaponReady
+		DMG9 W 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 W 1 A_WeaponReady
+		DMG9 W 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 X 1 A_WeaponReady
+		DMG9 X 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 X 1 A_WeaponReady
+		DMG9 X 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 Y 1 A_WeaponReady
+		DMG9 Y 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 Y 1 A_WeaponReady
+		DMG9 Y 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 Z 1 A_WeaponReady
+		DMG9 Z 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"ExplosiveBarrelJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"ExplosiveBarrelTaunt")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto ExplosiveBarrelReady
+		DMG9 Z 1 A_WeaponReady
+		DMG9 Z 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,"ExplosiveBarrelRunning")
+		TNT1 A 0 A_Jump(256,"ExplosiveBarrelFalling")		
+	ExplosiveBarrelJump:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",24)
+		TNT1 A 0 ThrustThingZ(0,40,0,0)
+		TNT1 A 0 A_PlaySound("Jump")
+		TNT1 A 0 A_GiveInventory("isJumping",1)
+		DMGA A 2 A_WeaponReady
+		DMGA BCDEFG 1 A_WeaponReady
+		TNT1 A 0 A_CheckFloor("ExplosiveBarrelLanding")
+		DMGA HI 2 A_WeaponReady
+		TNT1 A 0 A_CheckFloor("ExplosiveBarrelLanding")
+		DMGA JK 2 A_WeaponReady
+	ExplosiveBarrelFalling:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",25)
+		TNT1 A 0 A_GiveInventory("isJumping",1)
+		TNT1 A 0 A_GiveInventory("isFalling",1)
+		DMGA L 1 A_WeaponReady
+		DMGA L 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		DMGA L 1 A_CheckFloor(1)
+		Loop
+	ExplosiveBarrelLanding:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",26)
+		TNT1 A 0 A_PlaySound("Landing",5)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+		TNT1 A 0 A_TakeInventory("isFalling",1)
+		DMGA MNO 2 A_WeaponReady
+		Goto ExplosiveBarrelReady
+	ExplosiveBarrelThrow:
+		TNT1 A 0 A_TakeInventory("ExplosiveBarrelEquipped",1)
+		TNT1 A 0 A_Stop
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGA P 1
+		TNT1 A 0 A_Recoil(-5)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",27)
+		DMGA P 1
+		DMGA QRSTUVWX 2
+		TNT1 A 0 A_PlaySound("Throw")
+		TNT1 A 0 A_FireCustomMissile("ExplosiveBarrelThrown",0,0,0,0,0,8)
+		DMGA YZ 2
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGA [ 2
+		DMGA ] 2
+		DMGB A 2
+		Goto Ready
+	ExplosiveBarrelThrow2:
+		TNT1 A 0 A_TakeInventory("ExplosiveBarrelEquipped",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGB B 1
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",28)
+		DMGB B 1
+		TNT1 A 0 ThrustThingZ(0,35,0,0)
+		DMGB CDE 2
+		TNT1 A 0 A_FireCustomMissile("ExplosiveBarrelThrown",0,0,0,0,0,8)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGB FGHIJKL 2
+		Goto Ready
+	ExplosiveBarrelTaunt:
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",29)
+		DMGT A 1
+	    DMGT A 1 ACS_NamedExecuteWithResult("PlayerStates",20)
+		DMGT BCDEFGHIJKLMNO 2
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGT PQRSTUVWXYZ 2
+		Goto Ready
+	CruciblePickup:
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",31)
+		DMGC ABCDEFGHIJ 2
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto CrucibleReady
+	CrucibleReady:
+	    TNT1 A 0 A_PlaySound("CrucibleIdle",6,1,TRUE)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",32)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack1",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack2",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack3",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack4",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack5",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack6",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack7",1)
+		TNT1 A 0 A_TakeInventory("CrucibleJumpAttack",1)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+	    TNT1 A 0 A_TakeInventory("ThrowAction",1)
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-12,-8),Random(-32,-4),44,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		DMGC K 1 A_WeaponReady
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",32)
+		DMGC K 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,1)
+		Goto CrucibleFalling
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,"CrucibleRunning")
+		Goto CrucibleReady+2
+	CrucibleRunning:
+		TNT1 A 0 A_ChangeFlag(NOPAIN,FALSE)
+		TNT1 A 0 A_ChangeFlag(GHOST,FALSE)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC Q 1 A_WeaponReady
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",33)
+		DMGC Q 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC Q 1 A_WeaponReady
+		DMGC Q 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC R 1 A_WeaponReady
+		DMGC R 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC R 1 A_WeaponReady
+		DMGC R 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC S 1 A_WeaponReady
+		DMGC S 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC S 1 A_WeaponReady
+		DMGC S 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC T 1 A_WeaponReady
+		DMGC T 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC T 1 A_WeaponReady
+		DMGC T 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC U 1 A_WeaponReady
+		DMGC U 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC U 1 A_WeaponReady
+		DMGC U 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC V 1 A_WeaponReady
+		DMGC V 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC V 1 A_WeaponReady
+		DMGC V 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC W 1 A_WeaponReady
+		DMGC W 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC W 1 A_WeaponReady
+		DMGC W 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC X 1 A_WeaponReady
+		DMGC X 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC X 1 A_WeaponReady
+		DMGC X 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC Y 1 A_WeaponReady
+		DMGC Y 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC Y 1 A_WeaponReady
+		DMGC Y 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC Z 1 A_WeaponReady
+		DMGC Z 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")
+		TNT1 A 0 A_JumpIfInventory("PlayerJump",1,"CrucibleJump")
+		TNT1 A 0 A_JumpIfInventory("PlayerTaunt",1,"CrucibleTaunt")
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		TNT1 A 0 A_JumpIfInventory("PlayerRunning",1,1)
+		Goto CrucibleReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGC Z 1 A_WeaponReady
+		DMGC Z 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,"CrucibleRunning")
+		TNT1 A 0 A_Jump(256,"CrucibleFalling")		
+	CrucibleJump:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",34)
+		TNT1 A 0 ThrustThingZ(0,40,0,0)
+		TNT1 A 0 A_PlaySound("Jump")
+		TNT1 A 0 A_GiveInventory("isJumping",1)
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,-0),Random(-24,4),32,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		DMGD A 1 A_WeaponReady
+	    DMGD A 1 ACS_NamedExecuteWithResult("PlayerStates",34)
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGD B 1 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGD C 1 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,-0),Random(-24,4),32,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		DMGD D 1 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,-0),Random(-24,4),24,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		DMGD E 1 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,-0),Random(-24,4),24,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		DMGD F 1 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,-0),Random(-24,4),32,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		DMGD G 1 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_CheckFloor("CrucibleLanding")
+		DMGD HI 2 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_CheckFloor("CrucibleLanding")
+		DMGD JK 2 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+	CrucibleFalling:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",35)
+		TNT1 A 0 A_GiveInventory("isJumping",1)
+		TNT1 A 0 A_GiveInventory("isFalling",1)
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGD L 1 A_WeaponReady
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		DMGD L 1 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		DMGD L 1 A_CheckFloor(1)
+		Loop
+	CrucibleLanding:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",36)
+		TNT1 A 0 A_PlaySound("Landing",5)
+		TNT1 A 0 A_TakeInventory("isJumping",1)
+		TNT1 A 0 A_TakeInventory("isFalling",1)
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,-0),Random(-24,4),32,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		DMGD M 2 A_WeaponReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,-0),Random(-24,4),36,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		DMGD N 2 A_WeaponReady
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(-6,0),Random(4,32),24,0,0,Random(1,2),45,SXF_NOCHECKPOSITION)
+		DMGD O 2 A_WeaponReady
+		Goto CrucibleReady
+	CrucibleAttack1:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGD P 2 A_Recoil(-5)
+	    DMGD Q 2 ACS_NamedExecuteWithResult("PlayerStates",37)
+		DMGD R 2 A_PlaySound("CrucibleSwing",4)
+		TNT1 A 0 A_SpawnItemEx("Slash1FX",20,0,32,0,0,0,0,128)
+		DMGD ST 2 
+		TNT1 A 0 A_FireCustomMissile("CrucibleLightAttack",0,0,0,0,0)
+		DMGD U 2
+		DMGD VWX 2 A_Stop
+		TNT1 A 0 A_GiveInventory("CrucibleAttack2",1)
+		TNT1 A 0 A_GiveInventory("CrucibleAttack5",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		Goto CrucibleWasted
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		DMGD YZ 2 A_WeaponReady
+		DMGD [ 2 A_WeaponReady
+		DMGD ] 2 A_WeaponReady
+		DMGE A 2 A_WeaponReady
+		Goto CrucibleReady
+	CrucibleAttack2:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		TNT1 A 0 A_PlaySound("CrucibleSwing",5)
+		TNT1 A 0 A_SpawnItemEx("Slash2FX",20,0,32,0,0,0,0,128)
+		DMGE B 2 ACS_NamedExecuteWithResult("PlayerStates",38)
+	    DMGE C 2 A_Recoil(-5)
+		DMGE D 2 
+		TNT1 A 0 A_FireCustomMissile("CrucibleLightAttack",0,0,0,0,0)
+		DMGE E 2
+		DMGE FG 2 A_Stop
+		TNT1 A 0 A_GiveInventory("CrucibleAttack3",1)
+		TNT1 A 0 A_GiveInventory("CrucibleAttack6",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		Goto CrucibleWasted
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		DMGE HIJKLMNO 2 A_WeaponReady
+		Goto CrucibleReady
+	CrucibleAttack3:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGE P 2 ACS_NamedExecuteWithResult("PlayerStates",39)
+	    DMGE Q 2 A_Recoil(-5)
+		DMGE RST 2
+		TNT1 A 0 A_PlaySound("CrucibleSwing",4)
+		TNT1 A 0 A_SpawnItemEx("Slash3FX",0,0,0,0,0,0,0,128)
+		DMGE U 2 
+		TNT1 A 0 A_FireCustomMissile("CrucibleMediumAttack",0,0,0,0,0)
+		DMGE V 2
+		DMGE W 2 A_Stop
+		TNT1 A 0 A_GiveInventory("CrucibleAttack4",1)
+		TNT1 A 0 A_GiveInventory("CrucibleAttack7",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		Goto CrucibleWasted
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		DMGE XYZ 2 A_WeaponReady
+		DMGE [ 2 A_WeaponReady
+		DMGE ] 2 A_WeaponReady
+		DMGF AB 2 A_WeaponReady
+		Goto CrucibleReady
+	CrucibleAttack4:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGF C 2 ACS_NamedExecuteWithResult("PlayerStates",40)
+	    DMGF D 2 A_Recoil(-5)
+		DMGF EFGH 2
+		TNT1 A 0 A_PlaySound("CrucibleSwing",5)
+		TNT1 A 0 A_SpawnItemEx("Slash4FX",0,0,0,0,0,0,0,128)
+		DMGF IJ 2 
+		TNT1 A 0 Radius_Quake(4,8,0,24,0)
+		TNT1 A 0 A_SpawnItemEx("StoneGenerator2",48,0,0,0,0,-4)
+		TNT1 A 0 A_FireCustomMissile("CrucibleHardAttack",0,0,0,0,0)
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		Goto CrucibleWasted
+		DMGF K 2 A_Stop
+		DMGF LMNOPQRSTUV 2
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		Goto CrucibleReady
+	CrucibleAttack5:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGI A 1
+		DMGI A 1 ACS_NamedExecuteWithResult("PlayerStates",47)
+	    DMGI B 2 A_Recoil(-10)
+		DMGI CD 2
+		TNT1 A 0 A_PlaySound("CrucibleSwing",5)
+		TNT1 A 0 A_SpawnItemEx("Slash2FX",20,0,32,0,0,0,0,128)
+		DMGI E 2
+		TNT1 A 0 A_FireCustomMissile("CrucibleHardAttack",0,0,0,0,0)
+		TNT1 A 0 A_Stop
+		DMGI FGH 2 
+	    TNT1 A 0 A_Recoil(3)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack1",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack2",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack3",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack4",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack5",1)
+		TNT1 A 0 A_GiveInventory("CrucibleAttack6",1)
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGI I 2
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		Goto CrucibleWasted
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		DMGI JKLMNOPQRST 2 A_WeaponReady
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto CrucibleReady
+	CrucibleAttack6:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGJ A 1
+		DMGJ A 1 ACS_NamedExecuteWithResult("PlayerStates",48)
+	    DMGJ B 2 A_Recoil(-10)
+		DMGJ CDEF 2
+		TNT1 A 0 A_PlaySound("CrucibleSwing",5)
+		TNT1 A 0 A_SpawnItemEx("Slash1FX",20,0,32,0,0,0,0,128)
+		DMGJ G 2
+		TNT1 A 0 A_FireCustomMissile("CrucibleHardAttack",0,0,0,0,0)
+		TNT1 A 0 A_Stop
+		DMGJ HIJKL 2 
+	    TNT1 A 0 A_Recoil(4)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack1",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack2",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack3",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack4",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack5",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack6",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack7",1)
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		Goto CrucibleWasted
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		DMGJ M 2 A_WeaponReady(WRF_NOSECONDARY)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		DMGJ NOPQRST 2 A_WeaponReady(WRF_NOSECONDARY)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_Stop
+		Goto CrucibleReady
+	CrucibleAttack7:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGK A 1
+		DMGK A 1 ACS_NamedExecuteWithResult("PlayerStates",49)
+	    DMGK B 2 A_Recoil(-15)
+		DMGK CDE 2
+		TNT1 A 0 A_PlaySound("CrucibleSwing",5)
+		TNT1 A 0 A_SpawnItemEx("Slash2FX",20,0,32,0,0,0,0,128)
+		DMGK F 2
+		TNT1 A 0 A_FireCustomMissile("CrucibleHardAttack",0,0,0,0,0)
+		TNT1 A 0 A_Stop
+		DMGK GHIJKLM 2
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack1",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack2",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack3",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack4",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack5",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack6",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack7",1)
+		TNT1 A 0 A_JumpIfInventory("ThrowAction",1,"CrucibleThrow")
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		Goto CrucibleWasted
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		DMGK N 2 A_WeaponReady(WRF_NOSECONDARY)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("DashAction",1,"CrucibleBackdash")
+		DMGK OPQRSTUVW 2 A_WeaponReady(WRF_NOSECONDARY)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto CrucibleReady
+	CrucibleJumpAttack:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",1)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",41)
+		TNT1 A 0 A_PlaySound("CrucibleSwing")
+		TNT1 A 0 A_ChangeFlag(THRUSPECIES,TRUE)
+		TNT1 A 0 A_ChangeFlag(NOPAIN,TRUE)
+		TNT1 A 0 A_ChangeFlag(GHOST,TRUE)
+		TNT1 A 0 A_Gravity
+		TNT1 A 0 ThrustThingZ(0,16,0,0)
+		DMGF W 1
+		DMGF W 1 ACS_NamedExecuteWithResult("PlayerStates",41)
+		DMGF XY 2
+		TNT1 A 0 ThrustThingZ(0,-55,0,0)
+	CrucibleJumpAttackFalling:
+		TNT1 A 0 A_GiveInventory("isFalling",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",42)
+		TNT1 A 0 A_FireCustomMissile("CrucibleLightAttack",0,0,-10,-45,0)
+		TNT1 A 0 A_SpawnItemEx("CrucibleParticleFX",Random(6,18),Random(-4,4),44,0,0,Random(1,2),15,SXF_NOCHECKPOSITION)
+		//TNT1 A 0 A_CustomPunch(0,TRUE,0 ,"Attack14Screech",64)
+		//TNT1 A 0 A_SpawnItemEx("Slash14FX",32,0,0,0,0,0,0,128)
+		DMGF Z 1
+		DMGF Z 0 A_JumpIf((ACS_NamedExecuteWithResult("CheckVelZ",0,1,0))>=-2,2)
+		DMGF Z 0 A_CheckFloor(1)
+		Goto CrucibleJumpAttackFalling+1
+	CrucibleJumpAttackLanding:
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",43)
+		TNT1 A 0 Radius_Quake(4,8,0,24,0)
+		TNT1 A 0 A_SpawnItemEx("StoneGenerator2",48,0,0,0,0,-4)
+		DMGG AB 2 A_RadiusThrust(128, 32, RTF_NOIMPACTDAMAGE)
+		TNT1 A 0 A_Gravity
+		TNT1 A 0 A_FireCustomMissile("CrucibleHardAttack",0,0,0,0,0)
+		TNT1 A 0 A_ChangeFlag(THRUSPECIES,FALSE)
+		TNT1 A 0 A_ChangeFlag(NOPAIN,FALSE)
+		TNT1 A 0 A_ChangeFlag(GHOST,FALSE)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		Goto CrucibleWasted
+		DMGG CD 2 A_RadiusThrust(128, 32, RTF_NOIMPACTDAMAGE)
+		DMGG EF 2 A_RadiusThrust(128, 32, RTF_NOIMPACTDAMAGE)
+		DMGG GH 2 A_RadiusThrust(128, 32, RTF_NOIMPACTDAMAGE)
+		DMGG IJ 2 A_RadiusThrust(128, 32, RTF_NOIMPACTDAMAGE)
+		Goto CrucibleReady
+	CrucibleThrow:
+		TNT1 A 0 A_Stop
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",5)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack1",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack2",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack3",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack4",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack5",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack6",1)
+	    TNT1 A 0 A_TakeInventory("CrucibleAttack7",1)
+	    TNT1 A 0 A_TakeInventory("ThrowAction",1)
+		DMGG K 1
+		TNT1 A 0 A_Recoil(-5)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",44)
+		DMGG L 1
+		DMGG MNOPQR 2
+		TNT1 A 0 A_PlaySound("CrucibleSwing")
+	    TNT1 A 0 A_StopSound(6)
+		TNT1 A 0 A_JumpIfInventory("CrucibleResistance",1,2)
+		TNT1 A 0 A_Jump(256,3)
+		TNT1 A 0 A_FireCustomMissile("CrucibleThrown",0,0,0,0,0,8)
+		TNT1 A 0 A_Jump(256,2)
+		TNT1 A 0 A_FireCustomMissile("CrucibleThrown2",0,0,0,0,0,8)
+		DMGG STUV 2
+		TNT1 A 0 A_TakeInventory("CrucibleAttack1",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack2",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack3",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack4",1)
+		TNT1 A 0 A_TakeInventory("CrucibleEquipped",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGG W 2
+		Goto Ready
+	CrucibleThrow2:
+		TNT1 A 0 A_TakeInventory("CrucibleResistance",5)
+	    TNT1 A 0 A_GiveInventory("cantAttack",1)
+		DMGH A 1
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",45)
+		DMGH A 1
+		TNT1 A 0 ThrustThingZ(0,35,0,0)
+		DMGH BCD 2
+		TNT1 A 0 A_PlaySound("CrucibleSwing")
+	    TNT1 A 0 A_StopSound(6)
+		TNT1 A 0 A_FireCustomMissile("CrucibleThrown",0,0,0,0,0,0)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack1",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack2",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack3",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack4",1)
+		TNT1 A 0 A_TakeInventory("CrucibleEquipped",1)
+	    TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGH EFG 2
+		Goto Ready
+	CrucibleTaunt:
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",29)
+		DMGT A 1
+	    DMGT A 1 ACS_NamedExecuteWithResult("PlayerStates",20)
+		DMGT BCDEFGHIJKLMNO 2
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		DMGT PQRSTUVWXYZ 2
+		Goto Ready
+	CrucibleBackdash:
+		DMGS K 1 A_PlaySound("Dash")
+		TNT1 A 0 A_GiveInventory("cantAttack",1)
+	    TNT1 A 0 ACS_NamedExecuteWithResult("PlayerStates",61)
+		DMGS LMN 1 A_Recoil(-8)
+		TNT1 A 0 A_SpawnItemEx("BodyCheckFX",0,0,0,4,0,0,0,SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_FireCustomMissile("BodyCheckAttack",0,0,0,0,0)
+		DMGS OOO 2 A_Stop
+		TNT1 A 0 A_GiveInventory("CrucibleAttack7",1)
+		TNT1 A 0 A_GiveInventory("CrucibleAttack6",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		TNT1 A 0 A_TakeInventory("DashAction",1)
+		TNT1 A 0 A_JumpIfInventory("GrappleAction",1,"Grapple")
+		DMGS PQRST 1 A_WeaponReady
+		Goto CrucibleReady
+	CrucibleWasted:
+	    TNT1 A 0 A_Recoil(3)
+	    TNT1 A 0 A_StopSound(6)
+		TNT1 A 0 A_TakeInventory("CrucibleEquipped",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack1",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack2",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack3",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack4",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack5",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack6",1)
+		TNT1 A 0 A_TakeInventory("CrucibleAttack7",1)
+	    DMGO J 1 ACS_NamedExecuteWithResult("PlayerStates",56)
+		TNT1 A 0 A_FireCustomMissile("CrucibleThrown2",0,0,0,0,0,-90)
+		DMGO KLMNOPQRST 1
+		TNT1 A 0 A_TakeInventory("Grappled",1)
+		TNT1 A 0 A_TakeInventory("GrappleAction",1)
+		TNT1 A 0 A_TakeInventory("cantAttack",1)
+		Goto Ready
+	}
+}	
+ACTOR LightAttack {
+	Scale 1
+	Radius 26
+	Height 30
+	DamageType "LightAttack"
+	Species "Player"
+	ProjectileKickBack 200
+	Speed 20
+	FastSpeed 20
+	Damage (1)
+	Projectile
+	+NOGRAVITY
+	+NOBLOCKMAP
+	+NOTIMEFREEZE
+	+THRUSPECIES
+	+RIPPER
+	States {
+	Spawn:
+		TNT1 A 1
+		TNT1 A 0
+		Stop
+	}
+}
+ACTOR MediumAttack : LightAttack {
+	Radius 24
+	DamageType "MediumAttack"
+	ProjectileKickBack 550
+	Damage (3)
+}
+ACTOR HardAttack : LightAttack  {
+	Radius 32
+	ProjectileKickBack 1600
+	DamageType "HardAttack"
+	Damage (5)
+}
+ACTOR BodyCheckAttack : LightAttack  {
+	Radius 32
+	ProjectileKickBack 500
+	DamageType "MediumAttack"
+	Damage (3)
+}
+ACTOR JumpPunch : LightAttack  {
+	Radius 32
+	Speed 30
+	ProjectileKickBack 500
+	DamageType "MediumAttack"
+	Damage (3)
+	States {
+	Spawn:
+		TNT1 A 3 A_ChangeFlag(RIPPER,FALSE)
+		Stop
+	}
+}
+ACTOR JumpKick : LightAttack  {
+	Radius 32
+	Speed 30
+	ProjectileKickBack 1200
+	DamageType "HardAttack"
+	Damage (5)
+	States {
+	Spawn:
+		TNT1 A 3 A_ChangeFlag(RIPPER,FALSE)
+		Stop
+	}
+}
+ACTOR FlyingKick : LightAttack  {
+	Radius 32
+	Speed 30
+	ProjectileKickBack 500
+	DamageType "HardAttack"
+	Damage (8)
+}
+ACTOR Uppercut : LightAttack  {
+	Radius 32
+	ProjectileKickBack 300
+	DamageType "Uppercut"
+	Damage (3)
+	+FORCEPAIN
+}
+ACTOR DesperateAttack : LightAttack  {
+	Radius 128
+	DamageType "XHardAttack"
+	Speed 0
+	FastSpeed 0
+	ProjectileKickBack 1000
+	Damage (15)
+	States {
+	Spawn:
+		TNT1 A 1 
+		Stop
+	}
+}
+ACTOR CrucibleLightAttack : LightAttack  {
+	Radius 64
+	DamageType "CrucibleLightAttack"
+	Speed 1
+	FastSpeed 1
+	Damage (5)
+	States {
+	Spawn:
+		TNT1 A 3 
+		Stop
+	}
+}
+ACTOR CrucibleMediumAttack : CrucibleLightAttack  {
+	DamageType "CrucibleMediumAttack"
+	ProjectileKickBack 500
+	Damage (8)
+	States {
+	Spawn:
+		TNT1 A 3
+		Stop
+	}
+}
+ACTOR CrucibleHardAttack : CrucibleLightAttack  {
+	DamageType "CrucibleHardAttack"
+	ProjectileKickBack 1600
+	Damage (10)
+	States {
+	Spawn:
+		TNT1 A 3 
+		Stop
+	}
+}
+ACTOR GrappleMissile : LightAttack  {
+	Radius 32
+	Height 32
+	Speed 5
+	DamageType "GrappleAction"
+	ProjectileKickBack 1
+	Damage (0)
+	+FORCEPAIN
+	-RIPPER
+	States {
+	Spawn:
+		TNT1 A 2 
+		Stop
+	}
+}
+ACTOR GrappleExecution : LightAttack  {
+	Radius 16
+	DamageType "GrappleExecution"
+	ProjectileKickBack 1
+	Damage (0)
+	-RIPPER
+	+FORCEPAIN
+	States {
+	Spawn:
+		TNT1 A 2 
+		Stop
+	}
+}
+ACTOR GrappleThrow : LightAttack  {
+	Radius 16
+	Speed 10
+	DamageType "GrappleThrow"
+	ProjectileKickBack 1
+	Damage (0)
+	-RIPPER
+	+FORCEPAIN
+	States {
+	Spawn:
+		TNT1 A 3
+		Stop
+	}
+}

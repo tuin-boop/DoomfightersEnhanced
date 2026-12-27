@@ -1,0 +1,6 @@
+HardwareShader PostProcess Scene
+{
+    Name "DFRetro"
+    Shader "shaders/dfretro.fp" 330
+    Uniform int uStyle
+}

@@ -1,0 +1,13 @@
+Mod created by [Edy Pagaza] (aka [Zheg])
+
+-Some sounds and sprites are taken by different mods, by the time, I will work them by myself.
+-This Mod is only playable with OpenGL renderer because uses 3d models.
+-Doomguy and crucible 3d models are made by me.
+-Animation bought at Unity Asset Store.
+-Animations are converted by me and exported with Nash's md3 exporter
+ plugin for Blender 2.79.
+-Zombie for the original camera ACS.
+-TDRR for making the analog movement.
+
+Special thanks to Nash Muhandes for the amazing plugin for Blender 2.79.
+TDRR for helping the movement independent with the camera and some useful scripts.
