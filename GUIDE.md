@@ -97,7 +97,7 @@ A successful player Throw, Flurry or Crucible finisher restores 10% of current m
 
 ### Chain Hook
 
-Press H while grounded and empty-handed to hook the nearest visible, throwable monster within 256 units in any direction. Doomguy turns automatically, even for an Arch-vile behind him or on a ledge, and follows the pull with a double punch. Bosses are immune. Turn melee auto-aim off to aim directly at a specific enemy.
+Press H while grounded and empty-handed to hook the nearest visible, throwable monster within 384 units in any direction. Doomguy turns automatically, even for an Arch-vile behind him or on a ledge, and follows the pull with a double punch. Bosses are immune. Turn melee auto-aim off to aim directly at a specific enemy.
 
 The five-second cooldown starts when the chain fires. A cast with no target costs nothing. The chain can lift a monster from below or swing it around a blocker. If the target dies, breaks line of sight or cannot reach you, the hook releases and refunds the cooldown. Solid walls still block the pull. Cinematic cameras enable the brief side view where space allows. Remap H under Fighter Options → Controls. Arch-vile blasts still damage the player and squad but no longer launch them.
 

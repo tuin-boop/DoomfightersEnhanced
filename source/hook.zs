@@ -1,3 +1,4 @@
+    const HookRange = 384;
     Actor hookOwner, hooked;
     Array<Actor> links;
     int hookAge, hookNext, hookBlocked, hookDodge;
@@ -45,13 +46,13 @@
         bool autoAim=assist(p,'df_meleeaim');
         Actor pick;
         double best=1e9;
-        BlockThingsIterator it=BlockThingsIterator.Create(p,256);
+        BlockThingsIterator it=BlockThingsIterator.Create(p,HookRange);
         while(it.Next())
         {
             Actor m=it.thing;
-            if(!eligible(p,m) || m.bInvulnerable || m.bBoss || m.bDormant) continue;
+            if(!eligible(p,m,HookRange) || m.bInvulnerable || m.bBoss || m.bDormant) continue;
             double distance=p.Distance3D(m);
-            if(distance>256 || !m.FindState("DFCaughtThrow")) continue;
+            if(!m.FindState("DFCaughtThrow")) continue;
             // Assisted pulls work all around the fighter. Manual casts follow the crosshair.
             if(!autoAim && !aimedAt(p,m)) continue;
             double score=autoAim ? distance : distance+abs(deltaangle(angle,p.AngleTo(m)))*3.;
@@ -93,7 +94,7 @@
         Vector3 start=p.pos+(hand.x,hand.y,37);
         Vector3 span=m.pos+(0,0,m.height*.58)-start;
         double len=span.Length()*min(1.,hookAge/6.);
-        int count=clamp(int(ceil(len/6.2)),1,48);
+        int count=clamp(int(ceil(len/6.2)),1,72);
         int tilt=clamp(int(round(atan2(span.z,span.xy.Length())/18.)),0,4);
         double yaw=atan2(span.y,span.x);
         while(links.Size()>count) {
@@ -117,7 +118,7 @@
     void reelTick(Actor p)
     {
         Actor m=hooked;
-        if(!m || !eligible(p,m) || m.bInvulnerable || !p.CheckSight(m) || ++hookAge>34)
+        if(!m || !eligible(p,m,HookRange+64) || m.bInvulnerable || !p.CheckSight(m) || ++hookAge>44)
         {
             releaseChain();
             return;

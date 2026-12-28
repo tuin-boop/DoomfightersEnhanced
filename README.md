@@ -6,6 +6,10 @@ A third-person beat 'em up for Doom II. Chain punches, sweep a crowd with a kick
 
 ![Doom Fighters Enhanced](source/TITLEPIC.png)
 
+## New in v0.3.2
+
+Chain Hook now reaches **384 map units**, up 50% from 256. Pull an Arch-vile off a distant ledge with **H**. Both assisted and manual aiming use the longer range. The cooldown stays at five seconds.
+
 ## New in v0.3.1
 
 - Practice all 15 drills in **Tutorial → Enter training ring**. Each drill supplies the charges you need. Press **Use** (E by default) to skip.

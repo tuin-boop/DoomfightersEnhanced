@@ -104,10 +104,10 @@ class DFEView : Actor
     }
     States { Spawn: TNT1 A -1; Stop; }
 
-    bool eligible(Actor p, Actor m)
+    bool eligible(Actor p, Actor m, double reachLimit)
     {
         return m && m.bIsMonster && !m.bFriendly && m.bShootable && m.health > 0
-            && !m.player && m.species != 'Player' && p.Distance3D(m) < 384;
+            && !m.player && m.species != 'Player' && p.Distance3D(m) <= reachLimit;
     }
     // A short tap keeps the manual aimed action. After four tics, steer to a valid target.
     int heldMove, heldTics, stalled;
