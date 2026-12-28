@@ -2,7 +2,12 @@
 
 ## First-time tutorial
 
-On a fresh profile, the main menu highlights **Tutorial**. Choose **Enter training ring** to practice punches, kicks, a finisher and Chain Lightning with your current controls. Training returns you to the title arena. You can also skip straight to New Game or read the control guide under Fighter Options > Tutorial.
+On a fresh profile, the main menu highlights **Tutorial**. Choose **Enter training ring** to play 15 short drills. Prompts use your bindings. Press **Use** (E by default) to skip a drill. The ring supplies charges and resets cooldowns for each lesson. You can also skip straight to New Game or read the control guide under Fighter Options > Tutorial.
+
+- **1–4** Practice punches, sweeping kicks, Flurry and a monster throw.
+- **5–9** Pick up and aim a barrel, reel in an imp, then try Blast Dash, Hurricane Kick and Sky Slam.
+- **10–12** Cast Fireball Barrage, Chain Lightning and Frost Shatter in order. In regular play, 15 hits roll one at random.
+- **13–15** Execute a weakened elite Baron, slash through a group with the Crucible and steer Kamehameha. Training returns to the main menu after the beam ends.
 
 ## Single-player cheat
 
@@ -92,7 +97,7 @@ A successful player Throw, Flurry or Crucible finisher restores 10% of current m
 
 ### Chain Hook
 
-Press H while grounded and empty-handed to reel in a visible, throwable monster within 256 units, including an Arch-vile on a ledge. The fighter follows a successful pull with a quick double punch. The hook skips bosses and enemies already within punching distance on the same level. Aim directly when melee auto-aim is off.
+Press H while grounded and empty-handed to hook the nearest visible, throwable monster within 256 units in any direction. Doomguy turns automatically, even for an Arch-vile behind him or on a ledge, and follows the pull with a double punch. Bosses are immune. Turn melee auto-aim off to aim directly at a specific enemy.
 
 The five-second cooldown starts when the chain fires. A cast with no target costs nothing. The chain can lift a monster from below or swing it around a blocker. If the target dies, breaks line of sight or cannot reach you, the hook releases and refunds the cooldown. Solid walls still block the pull. Cinematic cameras enable the brief side view where space allows. Remap H under Fighter Options → Controls. Arch-vile blasts still damage the player and squad but no longer launch them.
 

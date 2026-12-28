@@ -6,9 +6,17 @@ A third-person beat 'em up for Doom II. Chain punches, sweep a crowd with a kick
 
 ![Doom Fighters Enhanced](source/TITLEPIC.png)
 
+## New in v0.3.1
+
+- Practice all 15 drills in **Tutorial → Enter training ring**. Each drill supplies the charges you need. Press **Use** (E by default) to skip.
+- The tutorial panel now sits in the upper right, glows cyan and turns green on success. Doomguy's portrait is centered in its frame.
+- With melee auto-aim enabled, **Chain Hook** grabs the closest visible, pullable enemy in any direction, including Arch-viles on ledges. Disable melee auto-aim for manual targeting.
+- The **Crucible** camera now follows the wider Hurricane Kick orbit across the whole combo, including the final slow-motion strike. Sword damage and timing are unchanged.
+
+![Crucible camera during a four-enemy combo](showcase/Sword-Camera.png)
+
 ## New in v0.3.0
 
-- Choose **Tutorial** on the main menu for four quick drills with your own bindings.
 - Land 15 hits to roll **Fireball Barrage, Chain Lightning or Frost Shatter** in place of gun specials. Press **V** to cast.
 - Face elite Barons, Mancubi, Cyberdemons and Spider Masterminds. Stagger them to open a finisher window. Choose red, gold, black or no outline in Fighter Options.
 - Aim your Blast Dash and charged jump. Land a Sky Slam to clear a crowd.

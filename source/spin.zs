@@ -337,10 +337,14 @@
     }
     bool spinView(Actor p,bool continuing)
     {
-        double f=clamp(spinAge/109.,0.,1.);
-        double reach=146.+42.*sin(180*f)-28.*exp(-abs(spinAge-82)*.27);
+        return orbitView(p,continuing,spinYaw,spinAge);
+    }
+    bool orbitView(Actor p,bool continuing,double startYaw,double age)
+    {
+        double f=clamp(age/109.,0.,1.);
+        double reach=146.+42.*sin(180*f)-28.*exp(-abs(age-82)*.27);
         double eye=min(p.ceilingz-p.pos.z-8,43.+48.*sin(180*f));
-        double yaw=spinYaw+125.+114.*f;
+        double yaw=startYaw+125.+114.*f;
         Vector2 off=AngleToVector(yaw,reach);
         Vector3 spot=p.pos+(off,eye);
         if(!clearView(p,spot,32)) return false;

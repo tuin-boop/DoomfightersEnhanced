@@ -377,7 +377,7 @@ class DFEView : Actor
         }
     }
     int swordAge, slashFrame, cuts, stuck;
-    double bladeYaw, bladeDist, bladeSide;
+    double bladeYaw, bladeDist;
     Actor bladeTarget;
     Array<Actor> skipped;
 
@@ -435,8 +435,7 @@ class DFEView : Actor
         sword=true;
         swordAge=slashFrame=stuck=0;
         bladeDist=1e9;
-        bladeSide=-1.;
-        bladeYaw=p.AngleTo(bladeTarget)-80.;
+        bladeYaw=p.AngleTo(bladeTarget);
         p.GiveInventory("DFFlurryActive",1);
         p.A_StartSound("CrucibleSelect",CHAN_WEAPON);
         p.SetStateLabel("DFSwordRun");
@@ -527,8 +526,6 @@ class DFEView : Actor
             }
             p.vel.xy=(0,0);
             // Cut to the closest side of the impact axis, clear of the victim's launch path.
-            bladeSide=deltaangle(facing,bladeYaw)>0 ? 1. : -1.;
-            bladeYaw=facing+bladeSide*77.;
             if(cuts%2) p.SetStateLabel("DFSwordRight");
             else p.SetStateLabel("DFSwordLeft");
             p.A_StartSound("CrucibleSwing",CHAN_WEAPON,CHANF_OVERLAP);
@@ -566,28 +563,12 @@ class DFEView : Actor
 
     bool swordView(Actor p,bool continuing)
     {
-        // Keep the side of the arena consistent as the fighter changes direction.
-        double sweep=finalAge ? sin(90.*finalAge/29.) : 0.;
-        double zoom=finalAge ? sin(180.*finalAge/29.) : 0.;
-        double eye=min(p.ceilingz-p.pos.z-9.,72.-zoom*38.+sweep*12.);
-        for(int i=0;i<6;i++)
-        {
-            double yaw=bladeYaw+(i%2 ? -1 : 1)*((i+1)/2)*55.;
-            Vector2 off=AngleToVector(yaw+bladeSide*sweep*39.,148.-zoom*18.+sweep*12.);
-            Vector3 spot=p.pos+(off.x,off.y,eye);
-            if(!clearView(p,spot,32)) continue;
-            if(i) bladeYaw=yaw;
-            Vector2 focus=AngleToVector(facing,18)-off;
-            chaseYaw=angle;
-            chasePitch=pitch;
-            angle=atan2(focus.y,focus.x);
-            pitch=atan2(eye-31,focus.Length());
-            SetOrigin(spot,continuing && !i && (spot-pos).Length()<48);
-            reverseShot=true;
-            wideShot=false;
-            return true;
-        }
-        return false;
+        // A single orbit across all targets. Reserve the end of the sweep for slow motion.
+        double age=min(78.,swordAge*1.35);
+        if(finalAge) age+=(109.-age)*finalAge/29.;
+        if(!orbitView(p,continuing,bladeYaw,age)) return false;
+        wideShot=false;
+        return true;
     }
 
     Actor victim;
@@ -1933,6 +1914,7 @@ class DFCombat : EventHandler
         Actor shot=Actor.Spawn("ExplosiveBarrelThrown",p.pos+(0,0,cam.barrelStart));
         if(shot)
         {
+            if(IsTraining()) DFCombat(EventHandler.Find("DFCombat")).practiceHit(5);
             shot.target=p;
             shot.angle=cam.barrelYaw;
             shot.gravity=cam.barrelGravity;
@@ -2094,7 +2076,7 @@ class DFCombat : EventHandler
                 DFEView.chargeSword(p);
             }
         }
-        if(IsTraining()) DFCombat(EventHandler.Find("DFCombat")).practiceHit(3);
+        if(IsTraining()) DFCombat(EventHandler.Find("DFCombat")).practiceHit(DFCombat(EventHandler.Find("DFCombat")).lesson==13 ? 13 : rapid ? 3 : 4);
         p.TakeInventory("DFCharge",60);
         cam.repeatMove=p.CountInv("DFCharge")>=60 ? (rapid ? 2 : 1) : 0;
         return 1;
@@ -2295,6 +2277,8 @@ class DFStartMenu : StaticEventHandler
         if(!keys.Size()) return "UNBOUND";
         String label=KeyBindings.NameAllKeys(keys,false);
         label.Replace("Mouse1","LMB"); label.Replace("Mouse2","RMB");
+        label.Replace("RTrigger","RT"); label.Replace("LTrigger","LT");
+        label.Replace("Pad_","Pad "); label.Replace(", "," / ");
         return label;
     }
     ui void practicePanel()
@@ -2304,24 +2288,96 @@ class DFStartMenu : StaticEventHandler
         int n=game.lesson;
         bool passed=game.pauseLesson>0;
         String line,tip;
-        if(n==1) { line=String.Format("HOLD %s   PUNCH",practiceKey("+attack")); tip="Land three punches on the imp."; }
-        if(n==2) { line=String.Format("HOLD %s   KICK",practiceKey("+altattack")); tip="Hit the group with three sweeping kicks."; }
-        if(n==3) { line=String.Format("%s FLURRY    OR    %s THROW",practiceKey("+user4"),practiceKey("+user3")); tip="Six hits earn a finisher. Hold either key."; }
-        if(n==4) { line=String.Format("%s   CHAIN LIGHTNING",practiceKey("pukename DFChaingun")); tip="15 hits charge a skill. This one is ready."; }
-        if(n==5) { line="TRAINING COMPLETE"; tip="Returning to the main menu"; }
-        if(passed && n<5) { line="NICE HIT!"; tip="Release the button"; }
+        let cam=DFEView(players[0].camera);
+        Actor p=players[0].mo;
+        if(!cam || !p) return;
+        String grab=practiceKey("+user3"),rapid=practiceKey("+user4"),cast=practiceKey("pukename DFChaingun");
+        switch(n)
+        {
+            case 1: line="HOLD "..practiceKey("+attack").."   PUNCH"; tip="Land three punches on the imp."; break;
+            case 2: line="HOLD "..practiceKey("+altattack").."   KICK"; tip="Sweep the group with three kicks."; break;
+            case 3: line=rapid.."   FLURRY"; tip="Six hits earn a finisher. Unleash rapid punches."; break;
+            case 4: line=grab.."   THROW"; tip="Hurl the front imp into the group."; break;
+            case 5:
+                if(p.CountInv("ExplosiveBarrelEquipped"))
+                { line=rapid.."   LAUNCH BARREL"; tip="Aim the dotted arc at the imps, then throw."; }
+                else { line=grab.."   GRAB BARREL"; tip="Pick it up for free. No finisher needed."; }
+                break;
+            case 6: line=practiceKey("pukename DFChain").."   CHAIN HOOK"; tip="Reel in the distant imp for a double punch."; break;
+            case 7: line="HOLD "..practiceKey("pukename DashAction").."   BLAST DASH"; tip="Aim the path and release to stun the group."; break;
+            case 8: line=practiceKey("pukename DFHurricane").."   HURRICANE KICK"; tip="Pull enemies in and spin. Kills cut the cooldown."; break;
+            case 9: line="HOLD "..practiceKey("+jump").."   SKY SLAM"; tip="Wait for the arc. Aim at the group and release."; break;
+            case 10: line=cast.."   FIREBALL BARRAGE"; tip="15 hits roll a random element. Try all three here."; break;
+            case 11: line=cast.."   CHAIN LIGHTNING"; tip="Strike one imp to shock the entire group."; break;
+            case 12: line=cast.."   FROST SHATTER"; tip="Freeze the group. The fiery dash follows automatically."; break;
+            case 13: line=rapid.."   EXECUTE ELITE"; tip="Stagger an elite or drop it to 25% HP. Finish this one."; break;
+            case 14: line=practiceKey("pukename DFCrucible").."   CRUCIBLE"; tip="Ten finisher kills unlock a chain of sword strikes."; break;
+            case 15: line=practiceKey("pukename DFKame").."   KAMEHAMEHA"; tip="Three sword uses charge the beam. Aim with the camera."; break;
+            case 16: line="TRAINING COMPLETE"; tip="Returning to the main menu"; break;
+        }
+        if(passed && n<16)
+        {
+            line=game.skipped ? "SKIPPING" : "NICE HIT!";
+            tip="Release the button for the next drill.";
+            if(n==15 && cam.waveAge)
+            {
+                line=cam.waveAge<289 ? "CHARGING" : cam.waveAge<494 ? "STEER THE BEAM" : "FINAL BLAST";
+                tip="Sweep the beam across the imps with the camera.";
+            }
+        }
         int w=Screen.GetWidth(),h=Screen.GetHeight();
-        double u=min(w/600.,h/340.);
-        int y=int(12*u);
-        w=int(w*1.21);
-        Screen.Dim(0x100b0b,.90,int(w*.5-151*u),y,int(302*u),int(49*u));
-        for(int i=0;i<4;i++) Screen.Dim(i<n ? 0xffaa26 : 0x503b36,1.,int(w*.5+(i*75-149)*u),y,int(73*u),max(2,int(2*u)));
-        double sz=u*min(1.38,285./max(1,SmallFont.StringWidth(line)));
-        Screen.DrawText(SmallFont,passed ? Font.CR_GREEN : Font.CR_GOLD,int((w-SmallFont.StringWidth(line)*sz)*.5),y+int(9*u),line,DTA_ScaleX,sz,DTA_ScaleY,sz);
-        sz=u*min(.92,285./max(1,SmallFont.StringWidth(tip)));
-        Screen.DrawText(SmallFont,Font.CR_WHITE,int((w-SmallFont.StringWidth(tip)*sz)*.5),y+int(28*u),tip,DTA_ScaleX,sz,DTA_ScaleY,sz);
+        // Keep clear of the force-scaled score deck, including on 4:3 screens.
+        double u=min(h/340.,w/(w<1.53*h ? 715. : 600.));
+        int x=w-int(275*u), y=int(12*u), wide=int(264*u), tall=int(59*u);
+        bool success=(passed && !game.skipped) || n==16;
+        int accent=success ? 0x54ff9c : 0x36deff;
+        double pulse=.5+.5*sin(level.time*6.);
+        for(int i=6;i>=1;i--)
+        {
+            int pad=max(1,int(i*u));
+            Screen.Dim(accent,(7-i)*(.012+.008*pulse),x-pad,y-pad,wide+2*pad,tall+2*pad);
+        }
+        Screen.Dim(0x040a14,.96,x,y,wide,tall);
+        int rim=max(1,int(u));
+        Screen.Dim(accent,.48,x,y,wide,rim);
+        Screen.Dim(accent,.95,x,y,2*rim,tall);
+        Screen.Dim(accent,.36,x+wide-rim,y,rim,tall);
+        Screen.Dim(0x163955,.64,x+2*rim,y+rim,wide-3*rim,int(19*u));
+        String key="";
+        int split=line.IndexOf("   ");
+        if(split>=0)
+        {
+            key=line.Left(split);
+            line=line.Mid(split+3);
+        }
+        int left=x+int(9*u),right=x+wide-int(8*u);
+        double sz=u*min(1.35,(key.Length() ? 142. : 245.)/max(1,SmallFont.StringWidth(line)));
+        Screen.DrawText(SmallFont,success ? Font.CR_GREEN : Font.CR_CYAN,left,y+int(12*u-4*sz),line,DTA_ScaleX,sz,DTA_ScaleY,sz);
+        if(key.Length())
+        {
+            int kw=SmallFont.StringWidth(key);
+            sz=u*min(1.05,99./max(1,kw));
+            Screen.DrawText(SmallFont,Font.CR_WHITE,right-int(kw*sz),y+int(11*u-4*sz),key,DTA_ScaleX,sz,DTA_ScaleY,sz);
+        }
+        sz=u*min(1.,246./max(1,SmallFont.StringWidth(tip)));
+        Screen.DrawText(SmallFont,Font.CR_WHITE,left,y+int(29*u-4*sz),tip,DTA_ScaleX,sz,DTA_ScaleY,sz);
+        sz=u*.82;
+        String step=String.Format("DRILL %02d / 15",min(n,15));
+        Screen.DrawText(SmallFont,Font.CR_CYAN,left,y+int(41*u),step,DTA_ScaleX,sz,DTA_ScaleY,sz);
         if(n<3)for(int j=0;j<3;j++)
-            Screen.Dim(j<game.strikes ? 0xffce34 : 0x554841,1.,int(w*.5+(-42+29*j)*u),y+int(42*u),int(26*u),int(3*u));
+            Screen.Dim(j<game.strikes ? 0x62ffaf : 0x365165,1.,x+int((107+15*j)*u),y+int(42*u),int(12*u),max(2,int(4*u)));
+        if(n<16 && !passed)
+        {
+            String skip="SKIP  "..practiceKey("+use");
+            int sw=SmallFont.StringWidth(skip);
+            sz=u*min(.82,98./max(1,sw));
+            Screen.DrawText(SmallFont,Font.CR_GRAY,right-int(sw*sz),y+int(41*u),skip,DTA_ScaleX,sz,DTA_ScaleY,sz);
+        }
+        for(int j=0;j<15;j++)
+        {
+            int px=x+int((6+j*17)*u);
+            Screen.Dim(j<n ? accent : 0x293d50,j==n-1 ? .75+.25*pulse : 1.,px,y+int(53*u),int(15*u),max(2,int(3*u)));
+        }
     }
     override void RenderOverlay(RenderEvent e)
     {
@@ -2334,7 +2390,7 @@ class DFStartMenu : StaticEventHandler
         if(!cam || !p || p.health<=0 || cam.partnerAI) return;
         double w=Screen.GetWidth(),h=Screen.GetHeight();
         double unit=min(w/500.,h/304.);
-        bossPanel(cam.bossFocus,w,unit);
+        if(!(level.MapName ~== "DFTRAIN")) bossPanel(cam.bossFocus,w,unit);
         if(cam.dashAiming)
         {
             String hint=cam.dashTarget ? "CONTACT   /   RELEASE TO DASH" : String.Format("DASH   %d   /   RELEASE",int(cam.dashRange));

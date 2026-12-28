@@ -49,15 +49,15 @@
         while(it.Next())
         {
             Actor m=it.thing;
-            if(!eligible(p,m) || m.bInvulnerable || p.Distance3D(m)>256 || !p.CheckSight(m)) continue;
-            double offset=abs(deltaangle(angle,p.AngleTo(m)));
-            if(autoAim ? offset>55 : !aimedAt(p,m)) continue;
-            // Only mobile enemies with a supported grab animation. Ignore point-blank
-            // targets so a nearby imp cannot prevent a cast to a higher ledge.
-            if(!m.FindState("DFCaughtThrow") || m.bBoss || m.bDormant) continue;
-            if(p.Distance2D(m)-m.radius<=28 && abs(m.pos.z-p.pos.z)<=10) continue;
-            double score=p.Distance3D(m)+offset*3.0;
-            if(score<best) { best=score; pick=m; }
+            if(!eligible(p,m) || m.bInvulnerable || m.bBoss || m.bDormant) continue;
+            double distance=p.Distance3D(m);
+            if(distance>256 || !m.FindState("DFCaughtThrow")) continue;
+            // Assisted pulls work all around the fighter. Manual casts follow the crosshair.
+            if(!autoAim && !aimedAt(p,m)) continue;
+            double score=autoAim ? distance : distance+abs(deltaangle(angle,p.AngleTo(m)))*3.;
+            if(score>=best || !p.CheckSight(m)) continue;
+            best=score;
+            pick=m;
         }
         if(!pick) return false;
         stopWalk(p);
@@ -84,6 +84,7 @@
         if(hookOwner && hookOwner.health>0) { angle=facing; pitch=0; }
         // The five-second cost belongs to a completed pull.
         if(!landed) hookNext=0;
+        else if(DFCombat.IsTraining()) DFCombat(EventHandler.Find("DFCombat")).practiceHit(6);
         hookOwner=hooked=null;
     }
     void drawChain(Actor p,Actor m)

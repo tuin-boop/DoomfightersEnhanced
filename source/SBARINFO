@@ -2,7 +2,8 @@ StatusBar FullScreen, FullScreenOffsets, forcescaled {
 	InInventory PlayerAlive {
         DrawImage "DFDECK", 8, 8;
         DrawImage "DFRIM", 13, 13;
-        DrawMugshot 5, 14, 14;
+        // The 32x32 face patches have offsets (-2,-1). Align to the rim interior at (14,14).
+        DrawMugshot 5, 12, 13;
         DrawString SMALLFONT, Grey, "Score", 51, 14, 0, alignment(left);
         DrawNumber 7, SMALLFONT, GOLD, ScorePoint, fillzeros|alignment(right)|interpolate(100), 175, 14;
         DrawBar "HP_BAR02", "HP_BAR01", Health, Horizontal, interpolate(10),51, 25;
