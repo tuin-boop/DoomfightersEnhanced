@@ -32,8 +32,8 @@ ACTOR NewWolfensteinSS : WolfensteinSS replaces WolfensteinSS {
 		SSWV AABBCCDD 3 A_Chase
 		Loop
 	Missile:	
+        TNT1 A 0 A_Jump(128,"DFWaitAttack")
 		SSWV E 15 A_FaceTarget
-		TNT1 A 0 A_Jump(128,"See")
 		TNT1 A 0 A_PlaySound("chainguy/attack", CHAN_WEAPON)
 		SSWV F 10 A_FaceTarget
 		SSWV G 4 Bright A_CustomBulletAttack(15, 7.5, 1, 1, "EnemyBulletPuff", 0, CBAF_NORANDOM)
@@ -42,7 +42,10 @@ ACTOR NewWolfensteinSS : WolfensteinSS replaces WolfensteinSS {
         TNT1 A 0 A_Jump(64,"See")
 		SSWV F 1 A_SpidRefire
         Goto Missile+2
-	DFCaught:
+    DFWaitAttack:
+        SSWV A 15 A_FaceTarget
+        Goto See
+    DFCaught:
         TNT1 A 0 A_Stop
         TNT1 A 0 A_PlaySound("GuardLight")
         TNT1 A 0 A_JumpIfInventory("DFThrowReady",1,"DFCaughtThrow",AAPTR_TARGET)

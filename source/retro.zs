@@ -69,6 +69,7 @@ class DFRetroMenu : OptionMenu
                 if(opt.GetAction()=='df_marinePartner') v=val==0 ? "OFF" : val==1 ? "1 MARINE" : String.Format("%d MARINES",val);
                 else if(opt.GetAction()=='df_maxblood') v=val<0 ? "< AUTO >" : val==0 ? "< OFF >" : String.Format("< %d >",val);
                 else if(opt.GetAction()=='df_filter') v=val==1 ? "< PSX >" : val==2 ? "< PS2 >" : val==3 ? "< CRT >" : "< OFF >";
+                else if(opt.GetAction()=='df_eliteedge') v=val==1 ? "< RED >" : val==2 ? "< GOLD >" : val==3 ? "< BLACK >" : "< OFF >";
                 else if(opt.mValues=='ONOFF') v=val ? "ON" : "OFF";
                 else v=String.Format("< %d >",val);
                 if(opt.mValues=='ONOFF') tint=val ? Font.CR_GREEN : Font.CR_GRAY;
@@ -119,16 +120,16 @@ class DFGuideMenu : DFRetroMenu
         static const String tips[]={
             "Hold to close in and punch one enemy fast.",
             "Hold to sweep a group with a kick combo.",
-            "Dash in and stun enemies for 2s. Recharges in 8s.",
+            "Hold to aim. Look down for a shorter dash.",
             "Hurl an enemy into the crowd. Aim low with forward.",
             "Unleash rapid punches on one enemy, even a boss.",
             "Grab a nearby barrel. Use Flurry to throw it.",
             "Pull a distant enemy off a ledge. Recharges in 5s.",
             "Draw enemies in, then send them flying.",
-            "Tap to jump. Hold half a second to launch higher.",
+            "Hold to aim at a monster or ledge. Release to slam.",
             "Get 10 Throw or Flurry kills to unlock dash slashes.",
             "Use the sword 3 times. Press once, then aim the beam.",
-            "Land 15 melee hits, then fire the weapon you rolled."
+            "15 melee hits roll fire, lightning or ice."
         };
         static const String hint[]={
             "Try holding Punch until the first enemy falls.",
@@ -193,5 +194,31 @@ class DFGuideMenu : DFRetroMenu
         if(y>=240 && y<=274 && x>=20 && x<=363)
             return MenuEvent(x<125 ? MKEY_Back : x>=249 ? MKEY_Enter : MKEY_Left,false);
         return true;
+    }
+}
+
+class DFMainMenu : ListMenu
+{
+    override void Init(Menu parent, ListMenuDescriptor desc)
+    {
+        Super.Init(parent,desc);
+        if(gamestate==GS_TITLELEVEL)
+        {
+            DontDim=true;
+            DontBlur=true;
+            mDesc.mSelectedItem=CVar.FindCVar("df_practiced").GetBool() ? 2 : 3;
+        }
+    }
+    override void Drawer()
+    {
+        if(gamestate==GS_TITLELEVEL)
+        {
+            int w=Screen.GetWidth(),h=Screen.GetHeight();
+            int edge=int(w*.42);
+            Screen.Dim(0x0c0203,.78,0,0,edge,h);
+            for(int j=0;j<20;j++)
+                Screen.Dim(0x0c0203,.78*(20-j)/20.,edge+j*(w/200),0,w/200,h);
+        }
+        Super.Drawer();
     }
 }

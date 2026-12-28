@@ -6,6 +6,16 @@ A third-person beat 'em up for Doom II. Chain punches, sweep a crowd with a kick
 
 ![Doom Fighters Enhanced](source/TITLEPIC.png)
 
+## New in v0.3.0
+
+- Choose **Tutorial** on the main menu for four quick drills with your own bindings.
+- Land 15 hits to roll **Fireball Barrage, Chain Lightning or Frost Shatter** in place of gun specials. Press **V** to cast.
+- Face elite Barons, Mancubi, Cyberdemons and Spider Masterminds. Stagger them to open a finisher window. Choose red, gold, black or no outline in Fighter Options.
+- Aim your Blast Dash and charged jump. Land a Sky Slam to clear a crowd.
+- Watch Doomguy and the squad fight an endless battle in the brighter Hell title arena.
+
+![The Infernal Ring in UZDoom](showcase/Infernal-Ring.gif)
+
 ## Balance update in v0.2.1
 
 Kamehameha now scales from 15% power on maps with up to 25 living enemies to full power at 5,000. The enemy count is taken when charging begins. The blast weakens with distance, and walls halve the remaining damage. See the [damage table](GUIDE.md#kamehameha).
@@ -35,7 +45,7 @@ The original practice maps are available with `map TEST1` and `map TEST2` in the
 
 ## Controls
 
-The [first-run tutorial](showcase/Fighter-training.png) shows your current bindings. Replay it under **Fighter Options → Tutorial**. Manual lock-on and target cycling have been removed.
+Choose **Tutorial** on the main menu for hands-on training. **Fighter Options → Tutorial** opens the control guide.
 
 See the [controls and gameplay guide](GUIDE.md) for all moves. Remap actions under **Fighter Options → Controls**. Running `exec controls.cfg` in the console applies the [optional preset](controls.cfg) and replaces the listed bindings.
 
@@ -43,7 +53,7 @@ See the [controls and gameplay guide](GUIDE.md) for all moves. Remap actions und
 
 - **Edy Pagaza (Zheg)** created the original Doom Fighters v04b, including the Doomguy and Crucible models. See the [original credits](source/CREDITS) for the animation, camera and movement contributors.
 - **Tuin** developed the enhanced edition.
-- **Cheello** created Voxel Doom 2.4. This edition includes the voxel assets and adapts weapon models for held specials. The archive retains the Voxel Doom readme and [license](licenses/VoxelDoom.txt).
+- **Cheello** created Voxel Doom 2.4. This edition includes the voxel assets. The archive retains the Voxel Doom readme and [license](licenses/VoxelDoom.txt).
 
 ## Build from source
 

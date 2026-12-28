@@ -71,7 +71,7 @@
                 abs(deltaangle(yaw,p.AngleTo(m)))>70 || !canFinish(p,m,true)) continue;
             if(probe) { if(++count>=2) break; continue; }
             int before=m.health;
-            m.DamageMobj(p,p,heavy ? 6 : 5,heavy ? 'HardAttack' : 'MediumAttack');
+            m.DamageMobj(p,p,heavy ? 6 : 5,(heavy || DFElite.getElite(m)) ? 'HardAttack' : 'MediumAttack');
             if(m && m.health>=before) continue;
             count++;
             if(m && m.health>0 && !m.bDontThrust)
@@ -93,7 +93,7 @@
         {
             if(p.CountInv("DFGunActive"))
             {
-                gunTime=lowerTics=gun=0;
+                gunTime=lowerTics=0;
                 gunTarget=null;
                 p.TakeInventory("DFGunActive",1);
             }
@@ -172,7 +172,7 @@
         if(available && p.CountInv("DFCharge")>=60)
         {
             p.TakeInventory("DFCharge",60);
-            if(foe.health<=30 && foe.FindState("DFCaughtThrow")) throwAt=threat(p,lead,foe);
+            if((foe.health<=30 || DFElite.getElite(foe)) && DFElite.throwable(foe)) throwAt=threat(p,lead,foe);
             if(throwAt)
             {
                 foe.target=p;
@@ -187,7 +187,7 @@
             {
                 victim=foe;
                 punchTick=0;
-                punchDamage=max(1,(foe.health+23)/24);
+                prepareFlurry(foe);
                 p.GiveInventory("DFFlurryActive",1);
                 flurry(p);
             }
@@ -239,7 +239,6 @@
         p.GiveInventory("DFPower",10);
         if(p.CountInv("DFPower")==150)
         {
-            int roll=Random[DFBuddy](1,100);
-            p.GiveInventory("DFChoice",roll<=55 ? 5 : roll<=80 ? 6 : roll<=98 ? 7 : 8);
+            p.GiveInventory("DFChoice",DFCombat.RollPower());
         }
     }

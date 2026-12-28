@@ -35,6 +35,7 @@ Script "Autocombos" (void) {
 	SetResultValue(GetCVar("df_autocombos"));
 }
 Script "FriendlyMarineSpawn" ENTER {
+    if(GameType()==GAME_TITLE_MAP || ScriptCall("DFCombat","IsTraining")) terminate;
 	TakeInventory("cantAttack",1);
 	for(int buddy=0; buddy<3 && buddy<GetCVar("df_marinePartner"); buddy++){
 		SpawnForced("FriendlyMarine", GetActorX(0), GetActorY(0), GetActorZ(0), 0, GetActorAngle(0));
@@ -163,6 +164,8 @@ script "DFShowVictim" (int owner) {
     else targetingEnemy = 0;
 }
 Script "EnemyHPBar" (int enemy, int owner) {
+    if(ScriptCall("DFCombat","IsTraining")) terminate;
+    if(CheckInventory("DFElite")) terminate;
     int revision = generation;
 	int targetTID = GetActorProperty(0, APROP_TARGETTID);
 	if(owner) targetTID = owner;
@@ -404,6 +407,7 @@ script "DFThrowAngle" (void) {
     else SetResultValue(8);
 }
 Script "PlayerMovement" ENTER {
+    if(GameType()==GAME_TITLE_MAP) terminate;
 	int x, y, z, speed, regen, keys, fresh;
     int slot = PlayerNumber();
 	while(true){
@@ -678,7 +682,16 @@ function void startView(void) {
     SetUserVariable(cam,"user_owner",slot);
     ChangeCamera(cam,0,0);
 }
+script "DFLeaveTraining" (void) {
+    if(ScriptCall("DFCombat","IsTraining")) Exit_Normal(0);
+}
 script "CameraMain" ENTER {
+    if(GameType()==GAME_TITLE_MAP)
+    {
+        int lens=UniqueTID();
+        if(SpawnForced("DFInferno",0,-240.0,84.0,lens)) ChangeCamera(lens,0,0);
+        terminate;
+    }
     startView();
 }
 script "RemoveCamera" DEATH {
@@ -754,6 +767,7 @@ script "DFBladeReady" (void) {
     HudMessage(s:keyLabel; HUDMSG_FADEINOUT,262,CR_WHITE,320.0,300.0,1.8,0.06,0.4);
 }
 script "DFAnnounce" (void) {
+    if(ScriptCall("DFCombat","IsTraining")) terminate;
     SetHudSize(640,400,1);
     SetFont("BIGFONT");
     HudMessage(s:"FINISHER READY"; HUDMSG_FADEINOUT,251,CR_GOLD,320.0,283.0,1.3,0.06,0.38);
@@ -781,17 +795,11 @@ script "DFChaingun" (void) NET {
     GiveInventory("DFGunRequest",1);
 }
 script "DFGunReady" (int kind) {
-    str weapon="PISTOL";
-    if(kind==2) weapon="CHAINSAW";
-    if(kind==3) weapon="SHOTGUN";
-    if(kind==4) weapon="SUPER SHOTGUN";
-    if(kind==5) weapon="CHAINGUN";
-    if(kind==6) weapon="ROCKET LAUNCHER";
-    if(kind==7) weapon="PLASMA RIFLE";
-    if(kind==8) weapon="BFG 9000";
+    if(ScriptCall("DFCombat","IsTraining")) terminate;
+    str weapon=kind==7 ? "FROST SHATTER" : kind==6 ? "CHAIN LIGHTNING" : "FIREBALL BARRAGE";
     SetHudSize(640,400,1);
     SetFont("BIGFONT");
-    HudMessage(s:weapon,s:" READY"; HUDMSG_FADEINOUT,253,CR_LIGHTBLUE,320.0,327.0,1.15,0.06,0.4);
+    HudMessage(s:weapon,s:" READY"; HUDMSG_FADEINOUT,253,kind==7 ? CR_CYAN : kind==6 ? CR_LIGHTBLUE : CR_ORANGE,320.0,327.0,1.15,0.06,0.4);
     for(int t=0;t<57;t++) {
         Delay(1);
         if(!CheckInventory("DFChoice")) {

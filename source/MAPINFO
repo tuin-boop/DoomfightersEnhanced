@@ -10,6 +10,18 @@ map TEST2 lookup Base {
 	sky1 = SKY1, 0
 	laxmonsteractivation
 }
+map DFTRAIN "Fighter Training"
+{
+    sky1 = "SKY3", 0
+    next = "EndTitle"
+    nointermission
+}
+map TITLEMAP "The Infernal Ring"
+{
+    sky1 = "SKY3", 0
+    nointermission
+    noautosequences
+}
 gameinfo { TitlePage = "DFART"
  TitleTime = 86400
  AddEventHandlers = "DFCombat", "DFStartMenu" }

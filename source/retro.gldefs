@@ -17,3 +17,15 @@ pointlight DFSkyLight { color 0.21 0.68 1.0 size 110 }
 object DFSkyRing { frame DFSK { light DFSkyLight } }
 pointlight DFSpinLight { color 1.0 0.27 0.035 size 116 }
 object DFHurricaneTrail { frame DFHK { light DFSpinLight } }
+
+pointlight DFEmberGlow { color 1.0 0.26 0.025 size 106 }
+object DFEmber { frame DFEB { light DFEmberGlow } }
+object DFEmberFlash { frame DFEB { light DFHeat } }
+HardwareShader Sprite "DFEBA0" { Shader "shaders/ember.fp" Speed 1.0 }
+HardwareShader Sprite "DFEBB0" { Shader "shaders/ember.fp" Speed 1.0 }
+HardwareShader Sprite "DFEBC0" { Shader "shaders/ember.fp" Speed 1.0 }
+HardwareShader Sprite "DFEBD0" { Shader "shaders/ember.fp" Speed 1.0 }
+pointlight DFCold { color 0.13 0.69 1.0 size 93 }
+object DFGlacier { frame DFIC { light DFCold } }
+pointlight DFBladeGlow { color 1.0 0.015 0.055 size 124 }
+object DFScarletArc { frame DFRZ { light DFBladeGlow } }

@@ -35,7 +35,7 @@ ACTOR NewSpectre : Spectre replaces Spectre {
 		Loop
 	Melee:
 		SARG EF 8 Fast A_FaceTarget
-		SARG G 8 Fast A_CustomMissile("DemonBite",48,0,0,0,0)
+		SARG G 8 Fast A_CustomMeleeAttack(3,"HitLight","","DemonBite")
 		Goto See
 	DFCaught:
         TNT1 A 0 A_Stop

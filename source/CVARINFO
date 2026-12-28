@@ -19,5 +19,7 @@ user int df_filter = 0;
 server int df_maxblood = -1;
 
 user bool df_kickfx = true;
+user int df_eliteedge = 1;
 user bool df_powerbars = true;
 user bool df_tutorialseen = false;
+user bool df_practiced = false;

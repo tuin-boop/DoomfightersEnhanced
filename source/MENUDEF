@@ -63,16 +63,25 @@ OptionValue "DFVchase_dist" {
 
 LISTMENU "MainMenu" {
 	IFGAME (DOOM) {
-		STATICPATCH 106,-3,"DFETITLE"
-        STATICPATCH 208,31,"DFECRED"
-		POSITION 68,79
+        Class "DFMainMenu"
+        Size 512, 320
+        LineSpacing 24
+        STATICPATCH 54,22,"DFETITLE"
+        STATICPATCH 155,52,"DFECRED"
+        POSITION 34,115
 	}
 	TEXTITEM "New Game","N","PlayerClassMenu"
+    TEXTITEM "Tutorial","T","DFTrainStart"
 	TEXTITEM "Fighter Options","F","ModSettings"
 	TEXTITEM "Options","O","OptionsMenu"
 	TEXTITEM "Load","L","LoadGameMenu"
 	TEXTITEM "Save","S","SaveGameMenu"
 	TEXTITEM "Quit","Q","QuitMenu"
+}
+OPTIONMENU "DFTrainStart" {
+    TITLE "TUTORIAL"
+    Command "Enter training ring", "map DFTRAIN"
+    Submenu "View control guide", "DFTutorial"
 }
 OptionValue "DFSquadSize" {
     0, "Off"
@@ -117,6 +126,12 @@ OptionValue "DFBloodLimits" {
     512, "512"
     1024, "1024"
 }
+OptionValue "DFEdgeColors" {
+    0, "Off"
+    1, "Red"
+    2, "Gold"
+    3, "Black"
+}
 OPTIONMENU "GameplaySettings" {
     Class "DFRetroMenu"
 	TITLE "GAMEPLAY SETTINGS"
@@ -127,6 +142,7 @@ OPTIONMENU "GameplaySettings" {
     OPTION "Max blood","df_maxblood","DFBloodLimits"
     OPTION "Power bars","df_powerbars","ONOFF"
     OPTION "Combat shaders","df_kickfx","ONOFF"
+    OPTION "Elite outlines","df_eliteedge","DFEdgeColors"
     OPTION "Auto Combos","df_autocombos","ONOFF"
 }
 OPTIONMENU "ControlSettings" {
@@ -142,7 +158,7 @@ OPTIONMENU "ControlSettings" {
 	CONTROL "Move Left","+moveleft"
 	CONTROL "Move Right","+moveright"
 	CONTROL "Jump","+jump"
-	CONTROL "Weapon Special","Pukename DFChaingun"
+	CONTROL "Elemental special","Pukename DFChaingun"
     CONTROL "Chain Hook (5 sec)","Pukename DFChain"
     CONTROL "Hurricane Kick (60 sec)","Pukename DFHurricane"
     CONTROL "Kamehameha","Pukename DFKame"
@@ -164,5 +180,5 @@ OPTIONMENU "DFTutorial" {
     CONTROL "Charged jump","+jump"
     CONTROL "Crucible","pukename DFCrucible"
     CONTROL "Kamehameha","pukename DFKame"
-    CONTROL "Weapon special","pukename DFChaingun"
+    CONTROL "Elemental special","pukename DFChaingun"
 }

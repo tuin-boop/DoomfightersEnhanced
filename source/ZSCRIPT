@@ -1,7 +1,96 @@
 version "4.10"
+// Ignore monster bodies during automatic movement, without bypassing walls,
+// blocking scenery, pickups or incoming missiles.
+mixin class DFCrowdPass
+{
+    bool throughCrowd;
+    int floorBurnDelay;
+    bool acceptFloorBurn()
+    {
+        if(floorBurnDelay>0) return false;
+        floorBurnDelay=12;
+        return true;
+    }
+    Array<Actor> clearing;
+    bool overlaps(Actor m)
+    {
+        return m && m.bSolid && m.health>0 &&
+            abs(pos.x-m.pos.x)<radius+m.radius && abs(pos.y-m.pos.y)<radius+m.radius &&
+            pos.z<m.pos.z+m.height+.1 && pos.z+height>m.pos.z;
+    }
+    void crowdPass(bool enabled)
+    {
+        if(enabled==throughCrowd) return;
+        throughCrowd=enabled;
+        clearing.Clear();
+        if(enabled || health<=0) return;
+        // Actors still overlapping get an exit only. Once apart they block again.
+        BlockThingsIterator it=BlockThingsIterator.Create(self,256);
+        while(it.Next())
+        {
+            Actor m=it.thing;
+            if(m && m!=self && m.bIsMonster && !m.player && overlaps(m)) clearing.Push(m);
+        }
+    }
+    override bool CanCollideWith(Actor other,bool passive)
+    {
+        if(other && other.bIsMonster && !other.player && !other.bMissile &&
+            (throughCrowd || (clearing.Size() && clearing.Find(other)<clearing.Size() && overlaps(other)))) return false;
+        return Super.CanCollideWith(other,passive);
+    }
+    override void Tick()
+    {
+        Super.Tick();
+        if(floorBurnDelay>0) floorBurnDelay--;
+        for(int i=int(clearing.Size())-1;i>=0;i--)
+            if(!overlaps(clearing[i])) clearing.Delete(i);
+    }
+}
+class DFFighterPawn : DoomPlayer { mixin DFCrowdPass; }
+class DFMarinePawn : Actor { mixin DFCrowdPass; }
 class DFEView : Actor
 {
     int user_owner;
+    Actor bossFocus;
+    int bossHold, killBeat;
+    bool killClock;
+    void stopBeat()
+    {
+        if(!killClock) return;
+        Level.SetFrozen(false);
+        players[user_owner].timefreezer &= ~(1<<user_owner);
+        bNoTimeFreeze=false;
+        killClock=false;
+    }
+    void trackBoss(Actor p)
+    {
+        stopBeat();
+        if(killBeat>0)
+        {
+            killBeat--;
+            if(!multiplayer && !spinClock && !elementClock && !impactClock &&
+               !sword && !waveAge && !p.CountInv("DFGunActive") && !Level.isFrozen() &&
+               !p.player.timefreezer && killBeat%3)
+            {
+                bNoTimeFreeze=killClock=true;
+                p.player.timefreezer|=1<<user_owner;
+                Level.SetFrozen(true);
+            }
+        }
+        if(bossFocus && bossFocus.health>0 && bossHold>level.time) return;
+        if(level.time%6) return;
+        bossFocus=null;
+        BlockThingsIterator it=BlockThingsIterator.Create(p,900);
+        double best=1e9;
+        while(it.Next())
+        {
+            Actor m=it.thing;
+            if(!m || !m.bIsMonster || m.bFriendly || m.health<=0 || m.bDormant ||
+                !DFElite.getElite(m) || (!m.target && m.health>=DFElite.getElite(m).cap)) continue;
+            double score=p.Distance3D(m)+abs(deltaangle(p.angle,p.AngleTo(m)))*2.;
+            if(score<best && score<1000 && p.CheckSight(m)) { best=score; bossFocus=m; }
+        }
+    }
     double boom, facing;
     bool started;
     Default
@@ -28,7 +117,7 @@ class DFEView : Actor
     bool canFinish(Actor p, Actor m, bool rapid)
     {
         return m && m.bIsMonster && !m.bFriendly && m.bShootable && !m.bInvulnerable &&
-            m.health>0 && !m.player && m.species!='Player' && (rapid || m.FindState("DFCaughtThrow")) &&
+            m.health>0 && !m.player && m.species!='Player' && (rapid || DFElite.throwable(m)) &&
             m.pos.z<=p.pos.z+p.height+12 && m.pos.z+m.height>=p.pos.z-8 && p.CheckSight(m);
     }
     Actor nearbyBarrel(Actor p)
@@ -268,6 +357,13 @@ class DFEView : Actor
             Level.SpawnParticle(fx);
         }
     }
+    void crimsonSweep(Actor p,double tilt,double size)
+    {
+        Actor arc=Spawn("DFScarletArc",p.pos+(AngleToVector(facing,26.),35.));
+        if(!arc) return;
+        arc.scale=(size,size*.85);
+        arc.roll=tilt;
+    }
     void bladeFinale(Actor p)
     {
         finalAge=1;
@@ -281,7 +377,7 @@ class DFEView : Actor
         }
     }
     int swordAge, slashFrame, cuts, stuck;
-    double bladeYaw, bladeDist;
+    double bladeYaw, bladeDist, bladeSide;
     Actor bladeTarget;
     Array<Actor> skipped;
 
@@ -312,6 +408,12 @@ class DFEView : Actor
         if(cam) cam.fatalityTime=level.time;
         if(p.CountInv("DFFatalities")==10) p.ACS_NamedExecuteAlways("DFBladeReady",0);
     }
+    // Award each damaging elite finisher hit separately from the kill bonus.
+    static void eliteHit(Actor p,Actor m,int before,bool elite)
+    {
+        if(elite && p && p.player && (!m || m.health<before))
+            DFCombat.HealFighter(p.PlayerNumber(),5,1);
+    }
     static void healFinisher(Actor p)
     {
         if(!p || p.health<=0) return;
@@ -333,7 +435,8 @@ class DFEView : Actor
         sword=true;
         swordAge=slashFrame=stuck=0;
         bladeDist=1e9;
-        bladeYaw=p.AngleTo(bladeTarget)-72;
+        bladeSide=-1.;
+        bladeYaw=p.AngleTo(bladeTarget)-80.;
         p.GiveInventory("DFFlurryActive",1);
         p.A_StartSound("CrucibleSelect",CHAN_WEAPON);
         p.SetStateLabel("DFSwordRun");
@@ -356,10 +459,17 @@ class DFEView : Actor
         if(finalAge)
         {
             p.vel.xy=(0,0);
-            if(++finalAge>=24) { endSword(p); return; }
+            finalAge++;
+            if(finalAge==5 || finalAge==9)
+            {
+                crimsonSweep(p,finalAge==5 ? -54. : 17.,finalAge==5 ? .66 : .77);
+                bladeSparks(p,true,true);
+                if(finalAge==9) p.A_StartSound("CrucibleHit",CHAN_BODY,CHANF_OVERLAP,.8,.68);
+            }
+            if(finalAge>=29) { endSword(p); return; }
             if(spinClock)
             {
-                bool slow=finalAge<=7 || (finalAge<20 && finalAge%6<4);
+                bool slow=finalAge<=10 || (finalAge<23 && finalAge%6<4);
                 Level.SetFrozen(slow);
                 if(slow && p.tics>0) p.tics++;
             }
@@ -400,6 +510,13 @@ class DFEView : Actor
                 }
                 p.vel.xy=AngleToVector(facing,min(26.,gap-25));
                 bladeSparks(p,false,false);
+                Actor echo=Spawn("DFBladeEcho",p.pos);
+                if(echo)
+                {
+                    echo.angle=facing;
+                    echo.scale=p.scale;
+                    echo.frame=16+(swordAge%5)*2;
+                }
                 for(int j=0;j<3;j++)
                 {
                     Vector2 trail=AngleToVector(facing,-j*7.);
@@ -409,6 +526,9 @@ class DFEView : Actor
                 return;
             }
             p.vel.xy=(0,0);
+            // Cut to the closest side of the impact axis, clear of the victim's launch path.
+            bladeSide=deltaangle(facing,bladeYaw)>0 ? 1. : -1.;
+            bladeYaw=facing+bladeSide*77.;
             if(cuts%2) p.SetStateLabel("DFSwordRight");
             else p.SetStateLabel("DFSwordLeft");
             p.A_StartSound("CrucibleSwing",CHAN_WEAPON,CHANF_OVERLAP);
@@ -423,7 +543,11 @@ class DFEView : Actor
             skipped.Push(m);
             cuts++;
             m.target=p;
-            m.DamageMobj(p,p,max(40,m.health),'DFSword');
+            int slashLimit=DFElite.limitFor(m,40);
+            int before=m.health;
+            bool elite=DFElite.getElite(m)!=null;
+            m.DamageMobj(p,p,slashLimit ? slashLimit : max(40,m.health),'DFSword');
+            eliteHit(p,m,before,elite);
             if(!swordHealed && (!m || m.health<=0))
             {
                 swordHealed=true;
@@ -433,6 +557,7 @@ class DFEView : Actor
             p.GiveInventory("HitCombo",1);
             cutFlash=6;
             bool last=!partnerAI && (cuts>=8 || swordAge>=136 || !bladePick(p));
+            crimsonSweep(p,cuts%2 ? 35. : -35.,last ? .58 : .46);
             bladeSparks(p,true,last);
             if(last) { bladeFinale(p); return; }
         }
@@ -442,12 +567,13 @@ class DFEView : Actor
     bool swordView(Actor p,bool continuing)
     {
         // Keep the side of the arena consistent as the fighter changes direction.
-        double eye=clamp(p.ceilingz-p.pos.z-9.,32.,114.);
+        double sweep=finalAge ? sin(90.*finalAge/29.) : 0.;
+        double zoom=finalAge ? sin(180.*finalAge/29.) : 0.;
+        double eye=min(p.ceilingz-p.pos.z-9.,72.-zoom*38.+sweep*12.);
         for(int i=0;i<6;i++)
         {
             double yaw=bladeYaw+(i%2 ? -1 : 1)*((i+1)/2)*55.;
-            double zoom=finalAge ? sin(180.*finalAge/24.) : 0.;
-            Vector2 off=AngleToVector(yaw+zoom*9.,126.-zoom*21.);
+            Vector2 off=AngleToVector(yaw+bladeSide*sweep*39.,148.-zoom*18.+sweep*12.);
             Vector3 spot=p.pos+(off.x,off.y,eye);
             if(!clearView(p,spot,32)) continue;
             if(i) bladeYaw=yaw;
@@ -465,12 +591,17 @@ class DFEView : Actor
     }
 
     Actor victim;
-    int punchTick, punchDamage;
+    int punchTick, punchDamage, punchLimit;
+    void prepareFlurry(Actor m)
+    {
+        punchLimit=DFElite.limitFor(m,30);
+        punchDamage=max(1,(m.health+23)/24);
+    }
     void flurry(Actor p)
     {
         Actor m=victim;
         if(!m || m.health<=0 || !m.bShootable || m.bInvulnerable || m.bFriendly ||
-           p.Distance2D(m)-m.radius>53 || !p.CheckSight(m) || punchTick>=210)
+           p.Distance2D(m)-m.radius>53 || !p.CheckSight(m) || punchTick>=(punchLimit ? 72 : 210))
         {
             victim=null;
             p.TakeInventory("DFFlurryActive",1);
@@ -487,6 +618,7 @@ class DFEView : Actor
         if(m.tics>0 && m.tics<3) m.tics=3;
         int t=punchTick++;
         bool left=(t/3)%2==0;
+        if(punchLimit) punchDamage=((t/3+1)*punchLimit)/24-((t/3)*punchLimit)/24;
         bool finalBlow=m.health<=punchDamage;
         if(t%3==0)
         {
@@ -506,7 +638,9 @@ class DFEView : Actor
         if(finalBlow) p.A_StartSound("HitHard",CHAN_BODY);
         else p.A_StartSound("HitLight",CHAN_BODY,CHANF_OVERLAP,.62);
         int before=m.health;
+        bool elite=DFElite.getElite(m)!=null;
         m.DamageMobj(p,p,punchDamage,'DFFlurry');
+        eliteHit(p,m,before,elite);
         if(!m || m.health<=0) {
             healFinisher(p);
             chargeSword(p);
@@ -518,7 +652,55 @@ class DFEView : Actor
 
     Actor gunTarget, dashTarget;
     int dashReady,dashStart;
-    double dashYaw;
+    double dashYaw,dashRange;
+    bool dashHeld,dashAiming,dashing;
+    int dashImpact,dashPress;
+    Vector2 dashOrigin,dashPrevious;
+    // Sweep the fighter's width along the route, stopping at the first contact.
+    double dashContact(Actor p,double yaw,double reach)
+    {
+        dashTarget=null;
+        Vector2 axis=AngleToVector(yaw,1.);
+        BlockThingsIterator it=BlockThingsIterator.Create(p,reach+136.);
+        while(it.Next())
+        {
+            Actor m=it.thing;
+            if(!m || !m.bIsMonster || m.bFriendly || m.health<=0 || m.player ||
+               !m.bShootable || m.pos.z>=p.pos.z+p.height || m.pos.z+m.height<=p.pos.z) continue;
+            Vector2 v=m.pos.xy-p.pos.xy;
+            double along=v dot axis;
+            double width=p.radius+m.radius+2.;
+            double side=abs(v.x*axis.y-v.y*axis.x);
+            if(along<0 || side>=width) continue;
+            double gap=max(0.,along-sqrt(width*width-side*side));
+            if(gap<=reach && p.CheckSight(m)) { reach=gap; dashTarget=m; }
+        }
+        return reach;
+    }
+    void aimRush(Actor p)
+    {
+        dashYaw=angle;
+        dashRange=clamp(480.-pitch*12.,48.,800.);
+        FLineTraceData hit;
+        if(p.LineTrace(dashYaw,dashRange+p.radius,0,TRF_THRUACTORS,24,0,0,hit))
+            dashRange=max(0.,hit.Distance-p.radius-1);
+        double reach=dashContact(p,dashYaw,dashRange);
+        int n=0;
+        for(double d=24.;d<reach-10.;d+=24.)
+            arcMark(n++,p.pos+(AngleToVector(dashYaw,d),9.),.23+d*.0005,false);
+        arcMark(n++,p.pos+(AngleToVector(dashYaw,reach),dashTarget ? 29. : 14.),.82+reach*.001,true);
+        while(arcDots.Size()>n) { if(arcDots[arcDots.Size()-1]) arcDots[arcDots.Size()-1].Destroy(); arcDots.Pop(); }
+    }
+    void rushEcho(Actor p)
+    {
+        for(int i=0;i<3;i++)
+        {
+            Actor flare=Spawn("DFFlare",p.pos+(AngleToVector(dashYaw,-12.*i),16.+i*8.));
+            if(flare) { flare.angle=dashYaw+180.; flare.scale=(1.1,.72); }
+        }
+        Actor streak=Spawn("DFHurricaneTrail",p.pos+(0,0,5));
+        if(streak) { streak.scale=(.13,.13); streak.alpha=.55; }
+    }
     void dashSparks(Actor p,bool impact)
     {
         for(int i=0;i<(impact ? 58 : 9);i++)
@@ -539,7 +721,13 @@ class DFEView : Actor
     }
     void dashBurst(Actor p)
     {
+        dashImpact=level.time;
         dashSparks(p,true);
+        for(int j=0;j<3;j++)
+        {
+            Actor sweep=Spawn("DFHurricaneTrail",p.pos+(0,0,10+j*12));
+            if(sweep) { sweep.angle=dashYaw+j*55.; sweep.scale=(.32-j*.055,.32-j*.055); }
+        }
         Actor ring=Spawn("DFHurricaneTrail",p.pos+(0,0,5));
         if(ring) ring.scale=(.35,.35);
         Actor flash=Spawn("DFFlare",p.pos+(AngleToVector(dashYaw,20),26));
@@ -559,7 +747,7 @@ class DFEView : Actor
             if(!m || m.health<=0) continue;
             double yaw=p.AngleTo(m);
             double gap=p.Distance2D(m)-m.radius;
-            m.DamageMobj(p,p,gap<=40 ? 14 : 7,'MediumAttack');
+            m.DamageMobj(p,p,gap<=40 ? 14 : 7,DFElite.getElite(m) ? 'DFBlastDash' : 'MediumAttack');
             if(!m || m.health<=0) continue;
             DFDashStun.applyTo(m);
             if(!m.bDontThrust)
@@ -571,7 +759,7 @@ class DFEView : Actor
     bool attackable(Actor p, Actor m)
     {
         return m && m.bIsMonster && !m.bFriendly && !m.bInvulnerable && !m.player &&
-            m.bShootable && m.health>0 && m.species!='Player' && p.Distance3D(m)<(gun==2 ? 420 : 1280) && (gun!=2 || abs(m.pos.z-p.pos.z)<48) && p.CheckSight(m);
+            m.bShootable && m.health>0 && m.species!='Player' && p.Distance3D(m)<1280 && p.CheckSight(m);
     }
     Actor acquire(Actor p)
     {
@@ -588,214 +776,485 @@ class DFEView : Actor
             double offset=deltaangle(facing,p.AngleTo(m));
             if(gunTarget && offset<0) offset+=360;
             double cost=abs(offset)+p.Distance3D(m)*0.035;
-            if(cost<best && attackable(p,m) && (!onceOnly() || visited.Find(m)>=visited.Size())) { best=cost; pick=m; }
+            if(cost<best && attackable(p,m) && visited.Find(m)>=visited.Size()) { best=cost; pick=m; }
         }
         return pick;
     }
-    int gun, nextShot, duration, lowerTics, lastShot;
+    int nextShot, lowerTics, lastShot, fireCount;
     Array<Actor> visited;
-    bool onceOnly() { return gun!=1 && gun!=5 && gun!=7; }
-    void recoil(Actor p)
+    bool lightning, frost, elementClock, boltFramed;
+    int iceAge;
+    Vector3 boltSpot;
+    double boltLook,boltTilt;
+    void stopElement()
     {
-        switch(gun)
+        if(!elementClock) return;
+        Level.SetFrozen(false);
+        players[user_owner].timefreezer &= ~(1<<user_owner);
+        bNoTimeFreeze=false;
+        elementClock=false;
+    }
+    void slowElement(Actor p,int age)
+    {
+        if(partnerAI || multiplayer) return;
+        if(!age && !Level.isFrozen() && !p.player.timefreezer && !spinClock && !impactClock)
         {
-            case 1: p.SetStateLabel("DFFire1"); break;
-            case 3: p.SetStateLabel("DFFire3"); break;
-            case 4: p.SetStateLabel("DFFire4"); break;
-            case 6: p.SetStateLabel("DFFire6"); break;
-            case 7: p.SetStateLabel("DFFire7"); break;
-            case 8: p.SetStateLabel("DFFire8"); break;
+            elementClock=true;
+            bNoTimeFreeze=true;
+            p.player.timefreezer|=1<<user_owner;
         }
+        if(!elementClock) return;
+        bool slow=(!frost && !lightning) ? (age%6<2) : lightning ? (age<9 || (age<37 && age%6<4)) :
+            (age<34 ? age%4==0 : age<102 && age%5<2);
+        Level.SetFrozen(slow);
     }
-    void flare(Vector3 at, double strength)
+    bool stormView(Actor p)
     {
-        class<Actor> fx="DFFlare";
-        if(gun==7) fx="DFIonFlash";
-        if(gun==8) fx="DFNovaFlash";
-        Actor light=Spawn(fx,at,ALLOW_REPLACE);
-        if(!light) return;
-        light.angle=facing;
-        light.roll=Random[DFSpark](0,359);
-        light.scale=(strength,strength);
-    }
-    void pose(Actor p, bool down)
-    {
-        switch(gun)
+        if(!boltFramed)
         {
-            case 1: if(down) p.SetStateLabel("DFLower1"); else p.SetStateLabel("DFDraw1"); break;
-            case 2: if(down) p.SetStateLabel("DFLower2"); else p.SetStateLabel("DFDraw2"); break;
-            case 3: if(down) p.SetStateLabel("DFLower3"); else p.SetStateLabel("DFDraw3"); break;
-            case 4: if(down) p.SetStateLabel("DFLower4"); else p.SetStateLabel("DFDraw4"); break;
-            case 5: if(down) p.SetStateLabel("DFLower5"); else p.SetStateLabel("DFDraw5"); break;
-            case 6: if(down) p.SetStateLabel("DFLower6"); else p.SetStateLabel("DFDraw6"); break;
-            case 7: if(down) p.SetStateLabel("DFLower7"); else p.SetStateLabel("DFDraw7"); break;
-            case 8: if(down) p.SetStateLabel("DFLower8"); else p.SetStateLabel("DFDraw8"); break;
+            if(!gunTarget || !framePair(p,gunTarget,false)) return false;
+            boltSpot=pos;
+            boltLook=angle;
+            boltTilt=pitch;
+            boltFramed=true;
+            return true;
         }
+        chaseYaw=angle;
+        chasePitch=pitch;
+        reverseShot=true;
+        angle=boltLook;
+        pitch=boltTilt;
+        SetOrigin(boltSpot,false);
+        return true;
     }
-    void lower(Actor p)
+    void polarWind(Actor p,int age)
     {
-        lowerTics=4;
-        pose(p,true);
-        gunTarget=null;
-        p.pitch=0;
-        if(gun==2) p.vel.xy=(0,0);
-    }
-    void smoke(Vector3 at, int count)
-    {
+        Vector3 start=p.pos+(AngleToVector(facing,22.),32.);
+        Vector3 path=frostFocus-start;
+        Vector2 side=AngleToVector(facing+90.);
+        int count=partnerAI ? 9 : 22;
         for(int i=0;i<count;i++)
         {
-            Actor puff=Spawn("DFHaze",at,ALLOW_REPLACE);
-            if(!puff) continue;
-            Vector2 drift=AngleToVector(facing+FRandom[DFSpark](-42,42),FRandom[DFSpark](.25,1.25));
-            puff.vel=(drift.x,drift.y,FRandom[DFSpark](.32,.74));
-            double size=FRandom[DFSpark](.14,.23)*(gun==4 ? 1.4 : gun==3 ? 1.2 : .86);
-            puff.scale=(size,size);
+            double theta=age*18.+i*137.5;
+            double f=FRandom[DFGale](0.,min(1.,(age+1.)/17.));
+            double width=(12.+f*96.)*FRandom[DFGale](.24,1.);
+            Vector3 curl=(side*cos(theta)*width,sin(theta)*width*.36);
+            Vector3 at=start+path*f+curl;
+            FSpawnParticleParams fx;
+            fx.flags=SPF_FULLBRIGHT;
+            fx.style=STYLE_Add;
+            fx.pos=at;
+            fx.vel=path*.061+(side*(-sin(theta)*width*.17),cos(theta)*width*.08);
+            fx.lifetime=10;
+            fx.startalpha=.86;
+            fx.fadeoutstep=.084;
+            fx.size=i%4 ? 5. : 12.;
+            fx.sizestep=-fx.size*.083;
+            fx.color1=i%3 ? 0x56dfff : 0xe9ffff;
+            Level.SpawnParticle(fx);
+            if(i%6==0)
+            {
+                Actor mist=Spawn("DFWindMist",at);
+                if(mist)
+                {
+                    mist.vel=fx.vel*.74;
+                    mist.roll=theta;
+                    mist.scale=(.35+f*.68,.35+f*.68);
+                }
+            }
         }
     }
-    void shoot(Actor p)
+    Vector3 frostFocus;
+    Actor iceTarget;
+    Vector2 icePrev;
+    int iceRush,iceBurst;
+    bool iceStarted;
+    void finishRush(Actor p)
     {
-        static const int cadence[]={0,9,3,32,52,3,21,4,48};
-        static const double ends[]={0,34,52,48,46,51.6,52,52,52.875};
-        static const double heights[]={0,39,35,39,39,39,40.5,39,36};
-        static const sound reports[]={"","weapons/pistol","weapons/sawhit","weapons/shotgf",
-            "weapons/sshotf","weapons/chngun","weapons/rocklf","weapons/plasmaf","weapons/bfgf"};
-        nextShot=gunTime+cadence[gun];
-        shots++;
-        lastShot=gunTime;
-        recoil(p);
-        if(onceOnly() && (gun!=2 || shots==4)) visited.Push(gunTarget);
-        if(gun!=8) p.A_StartSound(reports[gun],CHAN_WEAPON,CHANF_OVERLAP,0.72);
-        if(gun==2)
+        p.vel.xy=(0,0);
+        iceTarget=null;
+        iceBurst=1;
+        p.SetStateLabel("DFEmberRight");
+        Vector3 impact=p.pos+(AngleToVector(facing,22.),28.);
+        DFBlaze.erupt(impact,true);
+        p.A_StartSound("Explosions",CHAN_BODY,0,.92);
+        for(int i=0;i<visited.Size();i++)
         {
-            for(int j=0;j<5;j++)
+            Actor m=visited[i];
+            if(!m || m.health<=0) continue;
+            let ice=DFFrostLock(m.FindInventory("DFFrostLock"));
+            if(!ice || ice.caster!=p) continue;
+            ice.remaining=min(ice.remaining,1+i);
+            if(p.Distance3D(m)<215+m.radius && p.CheckSight(m)) ice.bonus=55;
+        }
+    }
+    void iceCharge(Actor p)
+    {
+        if(iceBurst) { iceBurst++; return; }
+        // Let gravity finish dropping us through the crowd before choosing the rush target.
+        if(!iceStarted && p.pos.z>p.floorz+8 && iceAge<56) return;
+        if(!iceStarted)
+        {
+            iceStarted=true;
+            double best=1e9;
+            for(int i=0;i<visited.Size();i++)
             {
-                Vector2 at=AngleToVector(facing,min(48.,p.Distance2D(gunTarget)));
-                Actor spark=Spawn("DFCutSpark",p.pos+(at.x,at.y,34),ALLOW_REPLACE);
-                if(spark) spark.vel=(FRandom[DFSpark](-4,4),FRandom[DFSpark](-4,4),FRandom[DFSpark](1,6));
+                Actor m=visited[i];
+                if(!m || !attackable(p,m) || abs(m.pos.z-p.pos.z)>32) continue;
+                let ice=DFFrostLock(m.FindInventory("DFFrostLock"));
+                if(!ice || !ice.shell || ice.caster!=p) continue;
+                double score=(m.pos.xy-frostFocus.xy).Length()+p.Distance2D(m)*.22;
+                if(score<best) { best=score; iceTarget=m; }
             }
-            Vector2 exhaust=AngleToVector(facing,23);
-            smoke(p.pos+(exhaust.x,exhaust.y,38),1);
-            gunTarget.DamageMobj(p,p,5,'DFSawCut');
+            if(!iceTarget) return;
+            facing=p.angle=p.AngleTo(iceTarget);
+            if(partnerAI) p.SetStateLabel("DFRun");
+            else p.SetStateLabel("DFBlastDash");
+            p.A_StartSound("Dash",CHAN_BODY);
+        }
+        if(!iceTarget || !attackable(p,iceTarget) || !iceTarget.FindInventory("DFFrostLock"))
+        {
+            if(iceRush) p.SetStateLabel("DFEmberWind");
+            iceTarget=null;
+            iceRush=0;
             return;
         }
-        double dist=ends[gun];
-        Vector2 muzzle=AngleToVector(facing,dist)+AngleToVector(facing-90,1.35);
-        Vector3 tip=p.pos+(muzzle.x,muzzle.y,heights[gun]);
-        FLineTraceData wall;
-        bool clear=!p.LineTrace(facing,dist,0,TRF_THRUACTORS,heights[gun],0,0,wall);
-        if(clear)
+        // Keep this cast's targets encased until the rush reaches the group.
+        for(int i=0;i<visited.Size();i++)
         {
-            if(gun<=5) smoke(tip,gun==4 ? 5 : gun==3 ? 3 : 1);
-            if(gun==4)
-            {
-                Vector2 side=AngleToVector(facing+90,1.7);
-                flare(tip+(side.x,side.y,0),1.25);
-                flare(tip-(side.x,side.y,0),1.08);
-            }
-            else flare(tip,gun==1 ? .55 : gun==8 ? 1.65 : gun==6 ? 1.3 : gun==7 ? .72 : 1.);
+            if(!visited[i]) continue;
+            let ice=DFFrostLock(visited[i].FindInventory("DFFrostLock"));
+            if(ice && ice.caster==p) ice.remaining=max(ice.remaining,10);
         }
-        if(gun>=6)
+        double step=min(46.,p.Distance2D(iceTarget)-iceTarget.radius-p.radius-3.);
+        if(step<=1. || (iceRush && (p.pos.xy-icePrev).Length()<1.) || iceRush>=31)
         {
-            // At contact range spawn behind the muzzle to avoid shooting through targets.
-            if(!clear || p.Distance2D(gunTarget)<dist+gunTarget.radius+12)
-                tip=p.pos+(0,0,p.height*.56);
-            class<Actor> missile="DFRocket";
-            if(gun==7) missile="DFPlasma";
-            if(gun==8) missile="DFNova";
-            Actor shot=p.SpawnMissileXYZ(tip,gunTarget,missile,true,p);
-            if(gun==7 && shot && shot.bMissile) shot.tracer=gunTarget;
-            if(partnerAI && shot) { shot.bThruSpecies=true; shot.species='Player'; }
-            // The launcher sits above a former human's head. Aim at the torso.
-            if(gun==6 && shot && shot.bMissile && gunTarget && gunTarget.health>0)
-            {
-                Vector3 path=gunTarget.pos+(0,0,gunTarget.height*.5)-shot.pos;
-                if(path.Length()>1) shot.vel=path*(shot.speed/path.Length());
-            }
+            finishRush(p);
             return;
         }
-        if(partnerAI)
+        FLineTraceData wall, ground;
+        if(p.LineTrace(facing,step+p.radius,0,TRF_THRUACTORS,24,0,0,wall) ||
+            !p.LineTrace(facing,52,90,TRF_THRUACTORS,28,step+12,0,ground) || p.pos.z>p.floorz+8)
         {
-            gunTarget.DamageMobj(p,p,3,'DFBullet');
+            finishRush(p);
             return;
         }
-        int pellets=gun==3 ? 7 : gun==4 ? 14 : 1;
-        double spread=gun==4 ? 10 : 6;
-        for(int i=0;i<pellets;i++)
+        icePrev=p.pos.xy;
+        iceRush++;
+        dashYaw=facing;
+        p.vel.xy=AngleToVector(facing,step);
+        rushEcho(p);
+        dashSparks(p,false);
+    }
+    bool frostView(Actor p)
+    {
+        if(!fireCount || gunTime<4) return false;
+        double age=gunTime-lastShot;
+        if(iceRush || iceBurst)
         {
-            double yaw=i ? FRandom[DFBlast](-spread,spread) : 0;
-            double up=i ? FRandom[DFBlast](-3,3) : 0;
-            p.LineAttack(facing+yaw,1344,p.pitch+up,gun==1 ? 6 : 3,'DFBullet',"BulletPuff");
+            if(!boltFramed)
+            {
+                double d=max(150.,p.Distance2D(iceTarget ? iceTarget : p));
+                boltSpot=p.pos+(AngleToVector(facing,d*.46)+AngleToVector(facing+90.,max(170.,d*.86)),min(87.,p.ceilingz-p.pos.z-9));
+                if(!clearView(p,boltSpot,30) || (iceTarget && !clearView(iceTarget,boltSpot,25))) return false;
+                Vector3 look=p.pos+(AngleToVector(facing,d*.48),29.)-boltSpot;
+                boltLook=atan2(look.y,look.x);
+                boltTilt=-atan2(look.z,look.xy.Length());
+                boltFramed=true;
+            }
+            return stormView(p);
+        }
+        double yaw=facing+144.+age*.25;
+        Vector3 spot=p.pos+(AngleToVector(yaw,126.-age*.54),min(86.,p.ceilingz-p.pos.z-6.));
+        if(!clearView(p,spot,32) || (gunTarget && !clearView(gunTarget,spot,gunTarget.height*.5))) return false;
+        Vector3 line=frostFocus-spot;
+        chaseYaw=angle;
+        chasePitch=pitch;
+        reverseShot=true;
+        angle=atan2(line.y,line.x);
+        pitch=-atan2(line.z,line.xy.Length());
+        SetOrigin(spot,age>0);
+        return true;
+    }
+    void castFrost(Actor p,Vector3 tip)
+    {
+        p.A_StartSound("DFGale",CHAN_WEAPON,0,.96);
+        iceAge=iceRush=iceBurst=0;
+        iceTarget=null;
+        iceStarted=false;
+        slowElement(p,0);
+        waveBurst(tip,36,6.,false);
+        waveRing(tip,.14);
+        visited.Clear();
+        visited.Push(gunTarget);
+        frostFocus=(0,0,0);
+        if(assist(p,'df_specialtargets'))
+        {
+            BlockThingsIterator it=BlockThingsIterator.Create(gunTarget,560);
+            while(it.Next())
+            {
+                Actor m=it.thing;
+                if(!m || !m.bIsMonster || m==gunTarget || m.bDormant || !attackable(p,m) ||
+                    gunTarget.Distance3D(m)>560 || m.FindInventory("DFFrostLock")) continue;
+                int k=visited.Size();
+                double d=gunTarget.Distance3D(m);
+                while(k>1 && gunTarget.Distance3D(visited[k-1])>d) k--;
+                if(k>=8) continue;
+                visited.Insert(k,m);
+                if(visited.Size()>8) visited.Pop();
+            }
+        }
+        for(int i=0;i<visited.Size();i++)
+        {
+            Actor m=visited[i];
+            frostFocus+=(m.pos+(0,0,m.height*.6))/visited.Size();
+            m.GiveInventory("DFFrostLock",1);
+            let ice=DFFrostLock(m.FindInventory("DFFrostLock"));
+            if(!ice || ice.caster) continue;
+            ice.caster=p;
+            ice.delay=21+i*2;
+            ice.remaining=DFElite.getElite(m) ? 27+i : 38+i;
+            Vector3 end=m.pos+(0,0,m.height*.52);
+            for(int j=0;j<36;j++)
+            {
+                FSpawnParticleParams fx;
+                fx.flags=SPF_FULLBRIGHT;
+                fx.style=STYLE_Add;
+                fx.pos=tip+(end-tip)*(j/36.)+(AngleToVector(j*63.,3.),sin(j*26.)*4.);
+                fx.vel=(end-tip)/36.;
+                fx.size=10.;
+                fx.lifetime=7;
+                fx.startalpha=.93;
+                fx.fadeoutstep=.13;
+                fx.color1=j%2 ? 0x4abaff : 0xe7ffff;
+                Level.SpawnParticle(fx);
+            }
+        }
+    }
+    void arcSegment(Vector3 a,Vector3 b,bool fork)
+    {
+        Vector3 span=b-a;
+        int n=clamp(int(ceil(span.Length()/2.)),1,44);
+        FSpawnParticleParams fx;
+        fx.flags=SPF_FULLBRIGHT;
+        fx.style=STYLE_Add;
+        fx.lifetime=fork ? 7 : 12;
+        for(int i=0;i<n;i++)
+        {
+            fx.pos=a+span*(double(i)/n);
+            fx.size=fork ? 11. : 34.;
+            fx.color1=fork ? 0x407fff : 0x283bff;
+            fx.sizestep=fork ? -1.2 : -2.35;
+            fx.startalpha=fork ? .39 : .12;
+            fx.fadeoutstep=fork ? .05 : .009;
+            Level.SpawnParticle(fx);
+            if(!fork)
+            {
+                fx.size=23.;
+                fx.sizestep=-1.52;
+                fx.color1=0x22caff;
+                fx.startalpha=.23;
+                fx.fadeoutstep=.018;
+                Level.SpawnParticle(fx);
+            }
+            fx.color1=fork ? 0xaafaff : 0xffffff;
+            fx.size=fork ? 6.8 : 14.;
+            fx.startalpha=fork ? .61 : .67;
+            fx.fadeoutstep=fork ? .08 : .051;
+            fx.sizestep=fork ? -.76 : -.92;
+            Level.SpawnParticle(fx);
+        }
+    }
+    void bolt(Vector3 a,Vector3 b)
+    {
+        Vector3 span=b-a;
+        int steps=clamp(int(ceil(span.Length()/32.)),4,42);
+        Vector3 prev=a;
+        double w=min(23.,span.Length()*.14);
+        Vector3 strand=a;
+        for(int i=1;i<=steps;i++)
+        {
+            Vector3 node=a+span*(double(i)/steps);
+            if(i<steps)
+                node+=(FRandom[DFArcFX](-w,w),FRandom[DFArcFX](-w,w),FRandom[DFArcFX](-w,w));
+            arcSegment(prev,node,false);
+            Vector3 echo=node+(0,0,i<steps ? w*sin(i*93.) : 0.);
+            arcSegment(strand,echo,true);
+            strand=echo;
+            if(i%3==2 && i<steps)
+            {
+                Vector3 spur=node+(span/steps)*.7+(0,0,i%8==2 ? w*2.1 : -w*2.1);
+                arcSegment(node,spur,true);
+                arcSegment(spur,spur+(span/steps)*.86+(w,-w,0),true);
+            }
+            prev=node;
+        }
+        Actor glow=Spawn("DFWaveOrb",b);
+        if(glow) { glow.scale=(.39,.39); glow.tics=5; }
+        waveRing(b,.21);
+        waveBurst(b,18,8.,false);
+    }
+    void bladeSparksStorm(Actor p)
+    {
+        waveBurst(p.pos+(AngleToVector(facing,22.),32.),48,10.,false);
+    }
+    void discharge(Actor p,Vector3 start)
+    {
+        p.A_StartSound("DFThunder",CHAN_WEAPON,CHANF_OVERLAP,.78);
+        Actor palm=Spawn("DFWaveOrb",start);
+        if(palm) { palm.scale=(.26,.26); palm.tics=6; }
+        Array<Actor> chain;
+        chain.Push(gunTarget);
+        // Select the path before inflicting damage so a kill can't break its next link.
+        while(chain.Size()<14 && assist(p,'df_specialtargets'))
+        {
+            Actor from=chain[chain.Size()-1];
+            BlockThingsIterator it=BlockThingsIterator.Create(from,384);
+            Actor pick=null;
+            double best=384.;
+            while(it.Next())
+            {
+                Actor m=it.thing;
+                if(!m || !m.bIsMonster || m.bFriendly || m.player || m.species=='Player' ||
+                   m.health<=0 || !m.bShootable || m.bInvulnerable || chain.Find(m)<chain.Size()) continue;
+                double d=from.Distance3D(m);
+                if(d<best && from.CheckSight(m)) { best=d; pick=m; }
+            }
+            if(!pick) break;
+            chain.Push(pick);
+        }
+        for(int i=0;i<chain.Size();i++)
+        {
+            Actor m=chain[i];
+            if(!m) break;
+            Vector3 at=m.pos+(0,0,m.height*.52);
+            bolt(start,at);
+            start=at;
+        }
+        for(int i=0;i<chain.Size();i++)
+        {
+            Actor m=chain[i];
+            if(m && m.health>0) m.DamageMobj(p,p,i==0 ? 230 : 105,'DFLightning');
         }
     }
     void barrage(Actor p)
     {
         if(lowerTics>0)
         {
-            if(--lowerTics==0) { p.TakeInventory("DFGunActive",1); gunTime=0; gun=0; }
+            if(--lowerTics==0)
+            {
+                p.TakeInventory("DFGunActive",1);
+                gunTime=0;
+                visited.Clear();
+                p.SetStateLabel("UnnarmedSpawn");
+            }
             return;
         }
-        if(gunTime==0)
+        if(!gunTime)
         {
             visited.Clear();
-            gun=p.CountInv("DFChoice");
-            if(gun<1 || gun>8) gun=5;
             gunTarget=null;
+            facing=angle;
             gunTarget=acquire(p);
-            if(!gunTarget) { p.TakeInventory("DFGunActive",1); gun=0; return; }
+            if(!gunTarget) { p.TakeInventory("DFGunActive",1); return; }
+            boltFramed=false;
+            lightning=p.CountInv("DFChoice")==6;
+            frost=p.CountInv("DFChoice")==7;
             p.TakeInventory("DFPower",150);
             p.TakeInventory("DFChoice",8);
-            pose(p,false);
-            if(gun==2) p.A_StartSound("weapons/sawup",CHAN_WEAPON);
-            else if(gun==8) p.A_StartSound("weapons/bfgf",CHAN_WEAPON);
-            else p.A_StartSound("weapons/shotgr",CHAN_WEAPON);
-            p.vel.xy=(0,0);
-            facing=angle;
-            shots=0;
-            lastShot=-20;
-            nextShot=gun==8 ? 24 : 5;
-            duration=gun==5 ? 245 : gun==2 ? 175 : onceOnly() ? 245 : 154;
+            p.SetStateLabel("DFEmberWind");
+            shots=fireCount=lastShot=0;
+            nextShot=9;
         }
         gunTime++;
-        if(gunTime<=4) return;
-        if(gunTime>duration+4) { lower(p); return; }
-        int pause=nextShot-gunTime;
-        if(gun==3 && pause==19) p.A_StartSound("weapons/shotgr",CHAN_WEAPON);
-        if(gun==4 && pause==38) p.A_StartSound("weapons/sshoto",CHAN_WEAPON);
-        if(gun==4 && pause==24) p.A_StartSound("weapons/sshotl",CHAN_WEAPON);
-        if(gun==4 && pause==11) p.A_StartSound("weapons/sshotc",CHAN_WEAPON);
-        if(gun==8 && pause==22 && gunTime>24) p.A_StartSound("weapons/bfgf",CHAN_WEAPON);
-        int limit=gun==2 ? 4 : onceOnly() ? 1 : gun==1 ? 3 : 6;
-        if(!attackable(p,gunTarget) || (shots>=limit && (onceOnly() || pause<=3)))
+        p.vel.xy=(0,0);
+        if((lightning || frost) && fireCount)
         {
-            Actor nextEnemy=acquire(p);
-            if(nextEnemy || onceOnly() || !attackable(p,gunTarget)) gunTarget=nextEnemy;
+            int age=gunTime-lastShot;
+            if(frost && !Level.isFrozen()) iceAge++;
+            slowElement(p,age);
+            if(frost)
+            {
+                if(age<=39) polarWind(p,age);
+                if(age==28) p.A_StartSound("misc/freeze",CHAN_BODY);
+                if(iceAge>=41) iceCharge(p);
+            }
+            if(lightning && age==13) bladeSparksStorm(p);
+            bool done=lightning ? age>=43 : age>=130;
+            if(frost && age>48)
+            {
+                done=true;
+                for(int i=0;i<visited.Size();i++)
+                    if(visited[i] && visited[i].FindInventory("DFFrostLock")) { done=false; break; }
+                if(iceBurst && iceBurst<20) done=false;
+                if(age>166) done=true;
+                if(done) { iceTarget=null; p.vel.xy=(0,0); }
+            }
+            if(done)
+            {
+                stopElement();
+                lowerTics=4;
+                gunTarget=null;
+                p.pitch=0;
+            }
+            return;
+        }
+        if(!lightning && !frost) slowElement(p,gunTime-1);
+        bool valid=attackable(p,gunTarget);
+        if(!valid || (shots>=2 && gunTime>=nextShot-2 && assist(p,'df_specialtargets')))
+        {
+            if(gunTarget) visited.Push(gunTarget);
+            Actor other=acquire(p);
+            if(!other && assist(p,'df_specialtargets')) { visited.Clear(); other=acquire(p); }
+            if(other || !valid) gunTarget=other;
             shots=0;
         }
-        if(!gunTarget) { if(gunTime-lastShot>=(onceOnly() ? 7 : 3)) lower(p); return; }
+        if(!gunTarget || gunTime>160 || fireCount>=28)
+        {
+            stopElement();
+            lowerTics=4;
+            gunTarget=null;
+            p.pitch=0;
+            return;
+        }
         double aim=p.AngleTo(gunTarget);
-        facing+=clamp(deltaangle(facing,aim),-24.,24.);
-        p.pitch=-atan2(gunTarget.pos.z+gunTarget.height*.5-p.pos.z-p.height*.5+4,max(1.,p.Distance2D(gunTarget)));
+        facing+=clamp(deltaangle(facing,aim),-32.,32.);
+        p.pitch=-atan2(gunTarget.pos.z+gunTarget.height*.5-p.pos.z-32,max(1.,p.Distance2D(gunTarget)));
         p.angle=facing;
-        angle+=clamp(deltaangle(angle,facing)*0.34,-18.,18.);
+        angle+=clamp(deltaangle(angle,facing)*.34,-18.,18.);
         pitch+=(clamp(p.pitch+5.,-20.,32.)-pitch)*.20;
-        if(gun==8 && pause>0 && pause<=21 && pause%3==0)
-        {
-            Vector2 charge=AngleToVector(facing,52.875)+AngleToVector(facing-90,1.35);
-            flare(p.pos+(charge.x,charge.y,36),0.16+(21-pause)*.025);
-        }
-        if(gun==2)
-        {
-            double gap=p.Distance2D(gunTarget)-gunTarget.radius;
-            if(gap>51)
-            {
-                p.vel.xy=AngleToVector(aim,min(13.,gap-46));
-                if(gunTime%13==0) p.A_StartSound("weapons/sawfull",CHAN_WEAPON);
-                return;
-            }
-            p.vel.xy=(0,0);
-        }
         if(gunTime<nextShot || abs(deltaangle(facing,aim))>3) return;
-        shoot(p);
+        bool leftHand=fireCount%2==0;
+        if(leftHand) p.SetStateLabel("DFEmberLeft");
+        else p.SetStateLabel("DFEmberRight");
+        Vector2 hand=AngleToVector(facing,19)+AngleToVector(facing+90,leftHand ? 7. : -7.);
+        Vector3 tip=p.pos+(hand,32.);
+        if(frost)
+        {
+            castFrost(p,tip);
+            fireCount=1;
+            lastShot=gunTime;
+            return;
+        }
+        if(lightning)
+        {
+            discharge(p,tip);
+            slowElement(p,0);
+            shots++;
+            fireCount++;
+            lastShot=gunTime;
+            return;
+        }
+        Actor spark=Spawn("DFEmberFlash",tip);
+        if(spark) spark.roll=Random[DFSpark](0,359);
+        p.A_StartSound("imp/attack",CHAN_WEAPON,CHANF_OVERLAP,.52);
+        // Start inside the fighter's radius so close targets and walls cannot be skipped.
+        Actor ball=p.SpawnMissileXYZ(p.pos+(hand*.34,32.),gunTarget,"DFEmber",true,p);
+        if(ball && ball.bMissile) ball.tracer=gunTarget;
+        shots++;
+        fireCount++;
+        lastShot=gunTime;
+        nextShot=gunTime+5;
     }
 
     // Keep the reverse shot independent of the yaw used by combat and the chase camera.
@@ -857,7 +1316,7 @@ class DFEView : Actor
             int k=slot/2;
             int side=(slot%2==0) ? -1 : 1;
             double back=k>=3 ? -96. : max(-120.,along[k]*d);
-            double outDist=k==4 ? 25. : k==3 ? 55. : k==0 ? lateral[k]*d : min(195.,lateral[k]*d);
+            double outDist=k==4 ? 25. : k==3 ? 55. : k==0 ? (lightning ? max(186.,1.16*d) : lateral[k]*d) : min(195.,lateral[k]*d);
             Vector2 off=AngleToVector(aim,back)+AngleToVector(aim+90,side*outDist);
             double z=middle+min(80.,d*.13);
             if(k>=2) z=p.pos.z+min(60.,p.ceilingz-p.pos.z-9);
@@ -895,7 +1354,7 @@ class DFEView : Actor
 
     bool specialView(Actor p,bool continuing)
     {
-        if(gunTime<4 || gun==2 || (!gunTarget && !continuing)) return false;
+        if(gunTime<4 || (!gunTarget && !continuing)) return false;
         bool keep=continuing && wideShot;
         wideShot=false;
         if(keep && !gunTarget)
@@ -973,7 +1432,20 @@ class DFEView : Actor
     #include "spin.zs"
     override void OnDestroy()
     {
+        stopBeat();
+        if(partnerAI && marine)
+        {
+            let buddy=DFMarinePawn(marine);
+            if(buddy) buddy.crowdPass(false);
+        }
+        if(!partnerAI && user_owner>=0 && user_owner<MAXPLAYERS)
+        {
+            let fighter=DFFighterPawn(players[user_owner].mo);
+            if(fighter && players[user_owner].camera==self) fighter.crowdPass(false);
+        }
         if(waveAge) waveEnd(players[user_owner].mo);
+        stopElement();
+        stopImpact();
         stopSpin();
         clearArc();
         if(hookOwner) releaseChain();
@@ -982,17 +1454,32 @@ class DFEView : Actor
     override void Tick()
     {
         Super.Tick();
-        if(partnerAI) { partnerTick(); return; }
+        if(partnerAI)
+        {
+            let buddy=DFMarinePawn(marine);
+            partnerTick();
+            if(buddy && buddy.health>0)
+            {
+                Actor lead=players[user_owner].mo;
+                buddy.crowdPass(lead && lead.health>0 && (sword || buddy.CountInv("DFGunActive")>0));
+            }
+            return;
+        }
         Actor p = players[user_owner].mo;
         if(!p || p.health<=0) { Destroy(); return; }
+        trackBoss(p);
         if(!started) { angle = facing = p.angle; pitch = 0; }
         if(sword && !p.CountInv("DFFlurryActive")) endSword(p);
+        let fighter=DFFighterPawn(p);
+        if(fighter) fighter.crowdPass(flightLeft!=0 || impactAge>0 || sword || spinAge>0 ||
+            waveAge>0 || p.CountInv("DFGunRequest")>0 || p.CountInv("DFGunActive")>0);
         spinTick(p);
         leapTick(p);
         bool continuing=reverseShot;
         if(continuing) { angle=chaseYaw; pitch=chasePitch; reverseShot=false; }
         if(waveAge) { waveTick(p); return; }
         bool spinning=p.CountInv("DFGunActive")>0;
+        if(elementClock && !spinning) stopElement();
         bool rapid=p.CountInv("DFFlurryActive")>0;
         bool busy=windAge>0 || hookOwner || rapid || spinning || p.CountInv("cantAttack") || p.CountInv("DFGunRequest");
         bufferMove(p,busy);
@@ -1007,7 +1494,7 @@ class DFEView : Actor
         else if(rapid && sword) swordTick(p);
         else if(rapid) flurry(p);
         else if(spinning) barrage(p);
-        else if(!windAge && !(busy && !p.CountInv("ExplosiveBarrelEquipped") && !p.CountInv("CrucibleEquipped") &&
+        else if(!windAge && !flightLeft && !(busy && !p.CountInv("ExplosiveBarrelEquipped") && !p.CountInv("CrucibleEquipped") &&
                   (p.GetPlayerInput(INPUT_BUTTONS) & (BT_USER3|BT_USER4))) && approach(p)) { p.pitch=0; }
         else {
         double turn = p.GetPlayerInput(INPUT_YAW)*360./65536.;
@@ -1018,11 +1505,13 @@ class DFEView : Actor
         double fw = p.GetPlayerInput(INPUT_FORWARDMOVE);
         double side = p.GetPlayerInput(INPUT_SIDEMOVE);
         double strength = sqrt(fw*fw+side*side);
-        if(strength>200 && !p.CountInv("cantAttack"))
+        if(windAge>=19 || dashAiming) { p.vel.xy=(0,0); facing=angle; }
+        else if(dashing) facing=dashYaw;
+        else if(strength>200 && !p.CountInv("cantAttack") && !flightLeft)
         {
             double heading = angle + atan2(-side,fw);
             facing = heading;
-            if(p.pos.z<=p.floorz+0.1)
+            if(p.bOnMobj || p.pos.z<=p.floorz+0.1)
             {
                 bool tight = CVar.GetCVar('df_noslip',p.player).GetBool();
                 double push = (tight ? 5. : 1.) * clamp(strength/6400.,0.22,1.);
@@ -1044,7 +1533,9 @@ class DFEView : Actor
 
         }
         bool aiming=p.CountInv("ExplosiveBarrelEquipped")>0;
-        if(aiming) aimBarrel(p);
+        if(dashAiming) aimRush(p);
+        else if(windAge>=19) planLeap(p);
+        else if(aiming) aimBarrel(p);
         else if(arcDots.Size())
         {
             if(p.CountInv("DFBarrelWindup") && level.time-lastBarrelAim<=21)
@@ -1054,11 +1545,35 @@ class DFEView : Actor
             else clearArc();
         }
         carryView+=((arcDots.Size() ? 1. : 0.)-carryView)*.26;
+        if(impactAge && assist(p,'df_actioncam') && slamView(p)) return;
         if(spinAge && assist(p,'df_actioncam') && spinView(p,continuing)) return;
         if(hookOwner && showChainView(p)) return;
         if(rapid && sword && assist(p,'df_actioncam') && swordView(p,continuing)) return;
-        if(spinning && assist(p,'df_actioncam') && specialView(p,continuing)) return;
-        if(carryView>.01)
+        if(spinning && assist(p,'df_actioncam') && (frost ? frostView(p) : lightning ? stormView(p) : specialView(p,continuing))) return;
+        if(dashAiming || dashing)
+        {
+            chaseYaw=angle;
+            chasePitch=pitch;
+            reverseShot=true;
+            pitch=dashAiming ? clamp(atan2(62.,max(25.,dashRange)),4.,29.) : 7.;
+        }
+        else if(windAge>=19)
+        {
+            chaseYaw=angle;
+            chasePitch=pitch;
+            reverseShot=true;
+            Vector3 aimDelta=landingSpot-p.pos;
+            pitch=clamp(atan2(70.-aimDelta.z,max(100.,aimDelta.xy.Length()))-6.,-58.,55.);
+        }
+        else if(flightLeft && assist(p,'df_actioncam'))
+        {
+            chaseYaw=angle;
+            chasePitch=pitch;
+            reverseShot=true;
+            Vector3 aimDelta=landingSpot-p.pos;
+            pitch=clamp(atan2(40.-aimDelta.z,max(100.,aimDelta.xy.Length())), -52.,60.);
+        }
+        else if(carryView>.01)
         {
             chaseYaw=angle;
             chasePitch=pitch;
@@ -1067,15 +1582,21 @@ class DFEView : Actor
         }
         // Retract immediately against geometry, ease out when space opens up.
         double eye = clamp(p.height+21*carryView+(rapid ? 2 : 13)*shoulder+CVar.GetCVar('chase_height',p.player).GetFloat(),8.,p.ceilingz-p.pos.z-3);
+        if(level.MapName ~== "DFTRAIN")
+        {
+            eye+=20.;
+            eye=min(eye,p.ceilingz-p.pos.z-4);
+        }
+        double sideLook=(level.MapName ~== "DFTRAIN") ? 17. : 0.;
         double reach = clamp(CVar.GetCVar('chase_dist',p.player).GetFloat(),48.,200.)+20*shoulder+42*carryView;
         for(int i=-1;i<=1;i++)
         {
             FLineTraceData hit;
-            if(p.LineTrace(angle+180+shoulder*13+carryView*29+i*3,reach+6,-pitch,TRF_THRUACTORS,eye,0,0,hit))
+            if(p.LineTrace(angle+180+sideLook+shoulder*13+carryView*29+i*3,reach+6,-pitch,TRF_THRUACTORS,eye,0,0,hit))
                 reach = min(reach,max(1.,hit.Distance-6));
         }
         boom = !started || boom>reach ? reach : boom+(reach-boom)*0.18;
-        Vector2 back = AngleToVector(angle+180+shoulder*13+carryView*29,boom*cos(pitch));
+        Vector2 back = AngleToVector(angle+180+sideLook+shoulder*13+carryView*29,boom*cos(pitch));
         Vector3 dest = p.pos + (back.x,back.y,eye+boom*sin(pitch));
         SetOrigin(dest,!continuing && started && (dest-pos).Length()<96);
         started = true;
@@ -1087,14 +1608,21 @@ class DFCombat : EventHandler
     // One point per actual strike. A ripper can touch several actors on the same tic.
     int lastHit[64], painReady[64];
     DFEView team[3];
+    #include "practice.zs"
     #include "health.zs"
     #include "blood.zs"
 
     override void WorldThingSpawned(WorldEvent e)
     {
+        if(gamestate==GS_TITLELEVEL) return;
         Actor p=e.Thing;
         if(!p) return;
-        if(enemyKind(p) && p.health>0) liveEnemies++;
+        if(enemyKind(p) && p.health>0)
+        {
+            liveEnemies++;
+            int id=DFElite.speciesID(p);
+            if(id && promotedByKind[id]<8) waitingElites.Push(p);
+        }
         if(!p.bIsMonster && bloodEffect(p)) { trackBlood(p); return; }
         if(p.GetClassName()!='FriendlyMarine') return;
         for(int i=0;i<3;i++)
@@ -1117,6 +1645,15 @@ class DFCombat : EventHandler
     {
         Actor p = e.DamageSource;
         Actor m = e.Thing;
+        if(m && m.health>0 && p && p.player && DFElite.getElite(m))
+        {
+            let view=DFEView(p.player.camera);
+            if(view && p.Distance3D(m)<1200 && p.CheckSight(m))
+            {
+                view.bossFocus=m;
+                view.bossHold=level.time+52;
+            }
+        }
         // A projectile exploding says nothing about who was hurt. Only the
         // damaged fighter may react, once per burst, without gating damage.
         if(m && m.player && m.player.mo==m && m.health>0 && e.Damage>0 &&
@@ -1145,7 +1682,7 @@ class DFCombat : EventHandler
             p.GiveInventory("DFPower",10);
             if(p.CountInv("DFPower")==150)
             {
-                int choice=rollSpecial();
+                int choice=RollPower();
                 p.GiveInventory("DFChoice",choice);
                 p.ACS_NamedExecuteAlways("DFGunReady",0,choice);
             }
@@ -1160,11 +1697,7 @@ class DFCombat : EventHandler
         }
     }
 
-    static int rollSpecial()
-    {
-        int roll=Random[DFArsenal](1,100);
-        return roll<=55 ? 5 : roll<=80 ? 6 : roll<=98 ? 7 : 8;
-    }
+    static int RollPower() { return Random[DFElement](5,7); }
     static int FillBars(int slot)
     {
         if(multiplayer || slot<0 || slot>=MAXPLAYERS) return 0;
@@ -1176,7 +1709,7 @@ class DFCombat : EventHandler
         if(p.CountInv("DFChoice")<5)
         {
             p.TakeInventory("DFChoice",8);
-            p.GiveInventory("DFChoice",rollSpecial());
+            p.GiveInventory("DFChoice",RollPower());
         }
         p.GiveInventory("DFCharge",180);
         p.GiveInventory("DFFatalities",10);
@@ -1198,6 +1731,7 @@ class DFCombat : EventHandler
         p.SetStateLabel("DFWaveCoil");
         p.A_StartSound("DFKame",CHAN_WEAPON,0,1.,ATTN_NONE);
         cam.wavePower=DFEView.powerForCrowd(DFCombat(EventHandler.Find("DFCombat")).liveEnemies);
+        cam.stopImpact();
         cam.waveAge=1;
         return 1;
     }
@@ -1223,19 +1757,18 @@ class DFCombat : EventHandler
             cam.windAge=0;
             return 1;
         }
-        if(level.time>=cam.leapReady && (p.GetPlayerInput(INPUT_BUTTONS)&BT_JUMP) && cam.windAge<19)
+        if(level.time>=cam.leapReady && (p.GetPlayerInput(INPUT_BUTTONS)&BT_JUMP) )
         {
-            cam.windAge++;
+            cam.windAge=min(19,cam.windAge+1);
             return 0;
         }
         bool charged=cam.windAge>=19;
         cam.windAge=0;
-        p.vel.z=charged ? 34 : 10;
+        if(!charged) p.vel.z=10;
         p.GiveInventory("isJumping",1);
         if(charged)
         {
-            cam.leapAge=1;
-            cam.leapReady=level.time+525;
+            cam.launchLeap(p);
         }
         return 1;
     }
@@ -1249,6 +1782,7 @@ class DFCombat : EventHandler
         Actor p=players[slot].mo;
         DFEView cam=DFEView(players[slot].camera);
         if(!cam || !p || p.health<=0 || cam.spinAge || level.time<cam.spinReady) return 0;
+        cam.stopImpact();
         cam.spinReady=level.time+2100;
         cam.spinAge=1;
         cam.spinYaw=p.angle;
@@ -1294,6 +1828,20 @@ class DFCombat : EventHandler
         }
         return 0;
     }
+    // Keep saved keyboard and pad bindings for the original one-shot ACS command.
+    override bool InputProcess(InputEvent e)
+    {
+        if((e.Type==InputEvent.Type_KeyDown || e.Type==InputEvent.Type_KeyUp) &&
+           Bindings.GetBinding(e.KeyScan) ~== "pukename DashAction")
+            EventHandler.SendNetworkEvent("DFDashHeld",e.Type==InputEvent.Type_KeyDown);
+        return false;
+    }
+    override void NetworkProcess(ConsoleEvent e)
+    {
+        if(e.Name!="DFDashHeld" || e.Player<0 || e.Player>=MAXPLAYERS) return;
+        let cam=DFEView(players[e.Player].camera);
+        if(cam) cam.dashHeld=e.Args[0]!=0;
+    }
     static int DashDelay(int slot)
     {
         let cam=DFEView(players[slot].camera);
@@ -1308,27 +1856,12 @@ class DFCombat : EventHandler
         {
             // The sixth auto-combo strike keeps its normal body check.
             if(!p.CountInv("DashAction") || p.pos.z>p.floorz+2 || level.time<cam.dashReady) return 0;
-            cam.dashTarget=null;
             cam.stopWalk(p);
-            cam.dashReady=level.time+280;
-            cam.dashStart=level.time;
-            cam.dashYaw=cam.angle;
-            p.SetStateLabel("DFBlastDash");
-            if(cam.assist(p,'df_meleeaim'))
-            {
-                double best=1e9;
-                BlockThingsIterator it=BlockThingsIterator.Create(p,352);
-                while(it.Next())
-                {
-                    Actor m=it.thing;
-                    if(!m || !m.bIsMonster) continue;
-                    double gap=p.Distance2D(m)-m.radius;
-                    double off=abs(Actor.deltaangle(cam.angle,p.AngleTo(m)));
-                    if(off>66 || gap>250 || abs(m.pos.z-p.pos.z)>32 || !cam.canFinish(p,m,true)) continue;
-                    double score=gap+off*2.7;
-                    if(score<best) { best=score; cam.dashTarget=m; }
-                }
-            }
+            cam.dashPress=level.time;
+            cam.dashAiming=true;
+            cam.dashing=false;
+            cam.dashOrigin=p.pos.xy;
+            p.SetStateLabel("DFDashWind");
             return 1;
         }
         if(phase==2)
@@ -1336,25 +1869,58 @@ class DFCombat : EventHandler
             p.vel.xy=(0,0);
             cam.dashBurst(p);
             cam.dashTarget=null;
+            cam.dashing=false;
+            p.SetStateLabel("DFDashEnd");
             return 1;
         }
-        Actor m=cam.dashTarget;
-        double step=31.;
-        if(m)
+        if(cam.dashAiming)
         {
-            step=0;
-            if(cam.canFinish(p,m,true) && abs(m.pos.z-p.pos.z)<=32)
+            p.vel.xy=(0,0);
+            int held=level.time-cam.dashPress;
+            if(cam.dashHeld && held<350) return 0;
+            if(held<2) cam.aimRush(p);
+            cam.clearArc();
+            cam.dashAiming=false;
+            cam.dashHeld=false;
+            cam.dashing=true;
+            cam.dashReady=level.time+280;
+            cam.dashStart=level.time;
+            cam.dashOrigin=p.pos.xy;
+            p.SetStateLabel("DFBlastDash");
+            p.A_StartSound("Dash",CHAN_BODY);
+            if(held<6)
             {
-                cam.dashYaw=p.AngleTo(m);
-                step=clamp(p.Distance2D(m)-m.radius-20,0.,40.);
+                cam.dashRange=190.;
+                if(cam.assist(p,'df_meleeaim'))
+                {
+                    double best=1e9;
+                    BlockThingsIterator it=BlockThingsIterator.Create(p,352);
+                    while(it.Next())
+                    {
+                        Actor m=it.thing;
+                        if(!m || !m.bIsMonster) continue;
+                        double gap=p.Distance2D(m)-m.radius;
+                        double off=abs(Actor.deltaangle(cam.angle,p.AngleTo(m)));
+                        if(off>66 || gap>250 || abs(m.pos.z-p.pos.z)>32 || !cam.canFinish(p,m,true)) continue;
+                        double score=gap+off*2.7;
+                        if(score<best) { best=score; cam.dashYaw=p.AngleTo(m); cam.dashRange=gap; }
+                    }
+                }
             }
         }
+        double remaining=cam.dashRange-(p.pos.xy-cam.dashOrigin).Length();
+        if(remaining<=1. || level.time-cam.dashStart>=26 ||
+           (cam.dashStart<level.time && (p.pos.xy-cam.dashPrevious).Length()<1.)) return 1;
+        cam.dashPrevious=p.pos.xy;
         p.angle=cam.facing=cam.dashYaw;
-        cam.angle+=clamp(Actor.deltaangle(cam.angle,p.angle)*.48,-24.,24.);
-        FLineTraceData ground;
-        if(!p.LineTrace(p.angle,70,90,TRF_THRUACTORS,28,step+12,0,ground)) step=0;
+        double step=cam.dashContact(p,p.angle,min(42.,remaining));
+        FLineTraceData wall,ground;
+        if(p.LineTrace(p.angle,step+p.radius+1,0,TRF_THRUACTORS,24,0,0,wall))
+            step=min(step,wall.Distance-p.radius-1.);
+        if(step<(cam.dashTarget ? 8. : 1.) || !p.LineTrace(p.angle,70,90,TRF_THRUACTORS,28,step+12,0,ground)) return 1;
         p.vel.xy=Actor.AngleToVector(p.angle,step);
         cam.dashSparks(p,false);
+        cam.rushEcho(p);
         return 0;
     }
 
@@ -1451,8 +2017,13 @@ class DFCombat : EventHandler
         }
         if(pick && autoAim) p.angle=cam.facing=p.AngleTo(pick);
         if(impact<0 && pick)
+        {
+            int before=pick.health;
             pick.DamageMobj(p,p,impact==-3 ? 4 : 3,impact==-1 ? 'LightAttack' : 'MediumAttack');
-        if(impact>0) cam.kickArc(p,impact==3);
+            if(IsTraining() && (!pick || pick.health<before)) DFCombat(EventHandler.Find("DFCombat")).practiceHit(1);
+        }
+        if(impact>0 && cam.kickArc(p,impact==3)>0 && IsTraining())
+            DFCombat(EventHandler.Find("DFCombat")).practiceHit(2);
         return 0;
     }
 
@@ -1508,18 +2079,22 @@ class DFCombat : EventHandler
             cam.victim=best;
             best.ACS_NamedExecuteAlways("DFShowVictim",0);
             cam.punchTick=0;
-            cam.punchDamage=max(1,(best.health+23)/24);
+            cam.prepareFlurry(best);
             p.GiveInventory("DFFlurryActive",1);
         }
         else
         {
+            int before=best.health;
+            bool elite=DFElite.getElite(best)!=null;
             best.SetStateLabel("DFCaughtThrow");
+            DFEView.eliteHit(p,best,before,elite);
             if(!best || best.health<=0)
             {
                 DFEView.healFinisher(p);
                 DFEView.chargeSword(p);
             }
         }
+        if(IsTraining()) DFCombat(EventHandler.Find("DFCombat")).practiceHit(3);
         p.TakeInventory("DFCharge",60);
         cam.repeatMove=p.CountInv("DFCharge")>=60 ? (rapid ? 2 : 1) : 0;
         return 1;
@@ -1527,102 +2102,156 @@ class DFCombat : EventHandler
 }
 
 
-class DFRocket : Rocket
+class DFBlaze : Actor
 {
-    Default { Speed 42; DamageFunction(19); DamageType "DFRocket"; SeeSound ""; }
-    States {
-    Death:
-        MISL B 4 Bright
+    Default
+    {
+        +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOCLIP +FORCEXYBILLBOARD +ROLLSPRITE
+        RenderStyle "Add";
+    }
+    override void Tick()
+    {
+        roll+=6.;
+        scale*=1.078;
+        alpha*=.89;
+        Super.Tick();
+    }
+    States { Spawn: DFEB EFGH 3 Bright; Stop; }
+    static void erupt(Vector3 center,bool nova)
+    {
+        int n=nova ? 14 : 5;
+        for(int i=0;i<n;i++)
         {
-            if(!target || !target.bFriendly || target.player) A_Explode(30,144,0);
-            else
-            {
-                BlockThingsIterator it=BlockThingsIterator.Create(self,144);
-                while(it.Next())
-                {
-                    Actor m=it.thing;
-                    if(m && m.bIsMonster && !m.bFriendly && !m.player && m.health>0 &&
-                       Distance3D(m)<144 && CheckSight(m)) m.DamageMobj(self,target,30,'DFRocket');
-                }
-            }
+            double yaw=i*137.5;
+            Actor bloom=Actor.Spawn("DFBlaze",center);
+            if(!bloom) continue;
+            double size=(nova ? 2.6 : 1.12)*FRandom[DFBurst](.55,1.);
+            bloom.scale=(size,size);
+            bloom.roll=yaw;
+            bloom.vel=(AngleToVector(yaw,nova ? 8. : 3.8),FRandom[DFBurst](-2.,nova ? 11. : 5.));
         }
-        MISL CD 4 Bright;
+        Actor halo=Actor.Spawn("DFBlastRing",center);
+        if(halo) halo.scale=nova ? (.53,.53) : (.22,.22);
+        if(nova)
+        {
+            Actor floorwave=Actor.Spawn("DFHurricaneTrail",center-(0,0,23));
+            if(floorwave) floorwave.scale=(.52,.52);
+        }
+    }
+}
+class DFBlastRing : DFBlaze
+{
+    States { Spawn: DFHK A 13 Bright; Stop; }
+}
+class DFEmberFlash : Actor
+{
+    Default { +NOINTERACTION +NOGRAVITY +FORCEXYBILLBOARD +ROLLSPRITE RenderStyle "Add"; Scale .94; }
+    States {
+    Spawn:
+        DFEB EF 1 Bright;
+        DFEB G 1 Bright A_FadeOut(.48);
         Stop;
     }
 }
-class DFPlasma : PlasmaBall
+class DFEmberTrail : Actor
 {
-    Default { Speed 56; DamageFunction(9); DamageType "DFPlasma"; SeeSound ""; Species "Player"; +THRUSPECIES }
+    Default { +NOINTERACTION +NOGRAVITY +FORCEXYBILLBOARD RenderStyle "Add"; Scale .97; Alpha .73; }
+    States {
+    Spawn:
+        DFEB B 1 Bright;
+        DFEB C 1 Bright { A_SetScale(.70); A_FadeOut(.18); }
+        DFEB D 1 Bright { A_SetScale(.44); A_FadeOut(.23); }
+        Stop;
+    }
+}
+class DFEmber : DoomImpBall
+{
+    Default {
+        Speed 36; Radius 5; Height 8; Scale 1.49; RenderStyle "Normal";
+        DamageFunction(19); DamageType "DFEmber"; SeeSound "";
+        Species "Player"; +THRUSPECIES +FORCEXYBILLBOARD
+    }
     override void Tick()
     {
-        // Follow a strafing target without turning back or bypassing solid cover.
-        if(bMissile && tracer && tracer.health>0 && tracer.bShootable)
+        if(bMissile)
         {
-            Vector3 path=tracer.pos+(0,0,tracer.height*.5)-pos;
-            double d=path.Length();
-            if(d>1 && (vel dot path)>.85*speed*d) vel=path*(speed/d);
+            if(tracer && tracer.health>0 && tracer.bShootable)
+            {
+                Vector3 path=tracer.pos+(0,0,tracer.height*.5)-pos;
+                double d=path.Length();
+                if(d>1 && (vel dot path)>.73*speed*d) vel=path*(speed/d);
+            }
+            Spawn("DFEmberTrail",pos);
+            Spawn("DFEmberTrail",pos+vel*.45);
         }
         Super.Tick();
     }
-}
-class DFNova : BFGBall
-{
-    Default { Speed 34; DamageFunction(110); DamageType "DFNova"; }
     States {
     Spawn:
-        DFVX A 1 Bright;
+        DFEB ABCD 1 Bright;
         Loop;
     Death:
-        DFVX A 4 Bright
+        DFEB E 2 Bright
         {
-            A_StartSound("weapons/bfgx");
-            BlockThingsIterator victims=BlockThingsIterator.Create(self,720);
-            while(victims.Next())
+            A_SetScale(2.42);
+            DFBlaze.erupt(pos,false);
+            A_StartSound("Explosions",CHAN_BODY,0,.27);
+            for(int i=0;i<16;i++)
             {
-                Actor m=victims.thing;
-                if(!m || m==target || m.bFriendly || !m.bIsMonster || !m.bShootable ||
-                    m.health<=0 || Distance3D(m)>720 || !CheckSight(m)) continue;
-                Actor echo=Spawn("DFNovaEcho",m.pos+(0,0,m.height*.5),ALLOW_REPLACE);
-                if(echo) echo.angle=Random[DFSpark](0,359);
-                m.DamageMobj(self,target,120,'DFNova');
+                FSpawnParticleParams fx;
+                fx.flags=SPF_FULLBRIGHT;
+                fx.color1=i%3==0 ? 0xfff498 : 0xff5510;
+                fx.pos=pos;
+                fx.size=2.6;
+                fx.sizestep=-.22;
+                fx.startalpha=1.;
+                fx.fadeoutstep=.08;
+                fx.lifetime=11;
+                fx.vel=(AngleToVector(i*22.5,FRandom[DFSpark](2.,7.)),FRandom[DFSpark](-3.,6.));
+                Level.SpawnParticle(fx);
             }
         }
-        DFVX B 5 Bright;
-        DFVX CCCCC 3 Bright A_FadeOut(.18);
+        DFEB FGH 2 Bright;
         Stop;
     }
 }
-class DFHaze : Actor
-{
-    Default { +NOINTERACTION +NOGRAVITY Renderstyle "Translucent"; Alpha .38; }
-    States {
-    Spawn:
-        SMK3 ABCDEFGHIJKLM 6 Bright
-        {
-            vel.xy*=.90;
-            scale*=1.075;
-            A_FadeOut(.029);
-        }
-        Stop;
-    }
-}
-class DFNovaEcho : Actor
-{
-    Default { +NOINTERACTION +NOGRAVITY Scale .48; Renderstyle "Add"; Alpha .83; }
-    States {
-    Spawn:
-        DFVX A 3 Bright;
-        DFVX B 4 Bright;
-        DFVX CCCC 3 Bright A_FadeOut(.2);
-        Stop;
-    }
-}
-
-
 
 class DFStartMenu : StaticEventHandler
 {
     ui bool opened;
+    ui void bossPanel(Actor m,double w,double unit)
+    {
+        if(!m || m.health<=0) return;
+        let b=DFElite(m.FindInventory("DFElite"));
+        if(!b || !b.cap) return;
+        String title=b.kind==1 ? "BARON OF HELL" : b.kind==2 ? "MANCUBUS" :
+                     b.kind==3 ? "SPIDER MASTERMIND" : "CYBERDEMON";
+        String status=b.openKill() ? "FINISH HIM!" : b.guard ? "BLOCK" : b.shield ? "SHIELD" : b.angry ? "ENRAGED" : "";
+        double u=unit*.88;
+        w=max(w,2.*(186.*unit+86.*u));
+        int x=int(w*.5-82*u), y=int(8*u), width=int(164*u);
+        Screen.Dim(0x100e10,.90,x-int(4*u),y-int(3*u),width+int(8*u),int(31*u));
+        Screen.DrawText(SmallFont,Font.CR_WHITE,x,y,title,DTA_ScaleX,u*.85,DTA_ScaleY,u*.85);
+        String hp=String.Format("%d",m.health);
+        Screen.DrawText(SmallFont,Font.CR_GOLD,x+width-int(SmallFont.StringWidth(hp)*u*.85),y,hp,DTA_ScaleX,u*.85,DTA_ScaleY,u*.85);
+        for(int i=0;i<2;i++)
+        {
+            int top=y+int((i ? 20 : 10)*u);
+            int ht=int((i ? 4 : 7)*u);
+            double fill=i ? (b.broken ? b.broken/105. : b.stagger*.01) : min(1.,double(m.health)/b.cap);
+            Screen.Dim(0x423638,1.,x,top,width,ht);
+            if(fill>0)
+                Screen.DrawTexture(TexMan.CheckForTexture(String.Format("DFW%s%d",i ? "F" : "D",level.time%32)),false,x,top,
+                    DTA_DestWidth,width,DTA_DestHeight,ht,DTA_ClipRight,x+max(1,int(width*fill)));
+            for(int j=1;j<4;j++) Screen.Dim(0x160e12,.78,x+width*j/4,top,max(1,int(u)),ht);
+        }
+        if(status!="")
+        {
+            double size=u*(1.+.04*sin(level.time*15.));
+            Screen.DrawText(SmallFont,b.shield && !b.openKill() ? Font.CR_LIGHTBLUE : Font.CR_GOLD,
+                int((w-SmallFont.StringWidth(status)*size)*.5),y+int(30*u),status,DTA_ScaleX,size,DTA_ScaleY,size);
+        }
+    }
     ui void powerRow(double x,double y,double u,int row,int ready,double now,int count=0)
     {
         int left=max(0,ready-level.time);
@@ -1659,9 +2288,45 @@ class DFStartMenu : StaticEventHandler
             Screen.DrawTexture(TexMan.CheckForTexture("DFGLINT"),false,edge-5*u,y+9*u,
                 DTA_DestWidth,int(10*u),DTA_DestHeight,int(6*u),DTA_ClipLeft,int(x),DTA_ClipRight,clipEnd);
     }
+    ui String practiceKey(String command)
+    {
+        Array<int> keys;
+        Bindings.GetAllKeysForCommand(keys,command);
+        if(!keys.Size()) return "UNBOUND";
+        String label=KeyBindings.NameAllKeys(keys,false);
+        label.Replace("Mouse1","LMB"); label.Replace("Mouse2","RMB");
+        return label;
+    }
+    ui void practicePanel()
+    {
+        let game=DFCombat(EventHandler.Find("DFCombat"));
+        if(!game || !game.lesson) return;
+        int n=game.lesson;
+        bool passed=game.pauseLesson>0;
+        String line,tip;
+        if(n==1) { line=String.Format("HOLD %s   PUNCH",practiceKey("+attack")); tip="Land three punches on the imp."; }
+        if(n==2) { line=String.Format("HOLD %s   KICK",practiceKey("+altattack")); tip="Hit the group with three sweeping kicks."; }
+        if(n==3) { line=String.Format("%s FLURRY    OR    %s THROW",practiceKey("+user4"),practiceKey("+user3")); tip="Six hits earn a finisher. Hold either key."; }
+        if(n==4) { line=String.Format("%s   CHAIN LIGHTNING",practiceKey("pukename DFChaingun")); tip="15 hits charge a skill. This one is ready."; }
+        if(n==5) { line="TRAINING COMPLETE"; tip="Returning to the main menu"; }
+        if(passed && n<5) { line="NICE HIT!"; tip="Release the button"; }
+        int w=Screen.GetWidth(),h=Screen.GetHeight();
+        double u=min(w/600.,h/340.);
+        int y=int(12*u);
+        w=int(w*1.21);
+        Screen.Dim(0x100b0b,.90,int(w*.5-151*u),y,int(302*u),int(49*u));
+        for(int i=0;i<4;i++) Screen.Dim(i<n ? 0xffaa26 : 0x503b36,1.,int(w*.5+(i*75-149)*u),y,int(73*u),max(2,int(2*u)));
+        double sz=u*min(1.38,285./max(1,SmallFont.StringWidth(line)));
+        Screen.DrawText(SmallFont,passed ? Font.CR_GREEN : Font.CR_GOLD,int((w-SmallFont.StringWidth(line)*sz)*.5),y+int(9*u),line,DTA_ScaleX,sz,DTA_ScaleY,sz);
+        sz=u*min(.92,285./max(1,SmallFont.StringWidth(tip)));
+        Screen.DrawText(SmallFont,Font.CR_WHITE,int((w-SmallFont.StringWidth(tip)*sz)*.5),y+int(28*u),tip,DTA_ScaleX,sz,DTA_ScaleY,sz);
+        if(n<3)for(int j=0;j<3;j++)
+            Screen.Dim(j<game.strikes ? 0xffce34 : 0x554841,1.,int(w*.5+(-42+29*j)*u),y+int(42*u),int(26*u),int(3*u));
+    }
     override void RenderOverlay(RenderEvent e)
     {
         if(gamestate!=GS_LEVEL || automapactive) return;
+        if(level.MapName ~== "DFTRAIN") practicePanel();
         int blocks=CVar.FindCVar("screenblocks").GetInt();
         if(blocks>11) return;
         let cam=DFEView(players[consoleplayer].camera);
@@ -1669,6 +2334,20 @@ class DFStartMenu : StaticEventHandler
         if(!cam || !p || p.health<=0 || cam.partnerAI) return;
         double w=Screen.GetWidth(),h=Screen.GetHeight();
         double unit=min(w/500.,h/304.);
+        bossPanel(cam.bossFocus,w,unit);
+        if(cam.dashAiming)
+        {
+            String hint=cam.dashTarget ? "CONTACT   /   RELEASE TO DASH" : String.Format("DASH   %d   /   RELEASE",int(cam.dashRange));
+            Screen.DrawText(SmallFont,Font.CR_GOLD,int((w-SmallFont.StringWidth(hint)*unit)*.5),int(h*.28),hint,
+                DTA_ScaleX,unit,DTA_ScaleY,unit);
+        }
+        if(cam.windAge>=19)
+        {
+            String hint=cam.leapTarget ? "TARGET   /   RELEASE TO LEAP" : "AIM   /   RELEASE TO LEAP";
+            Screen.DrawText(SmallFont,cam.leapTarget ? Font.CR_GOLD : Font.CR_WHITE,
+                int((w-SmallFont.StringWidth(hint)*unit)*.5),int(h*.72),hint,
+                DTA_ScaleX,unit,DTA_ScaleY,unit);
+        }
         int stocks=clamp(p.CountInv("DFCharge")/60,0,3);
         if(stocks>0)
         {
@@ -1704,17 +2383,171 @@ class DFStartMenu : StaticEventHandler
             if(cam && CVar.FindCVar("df_kickfx").GetBool())
                 phase=cam.waveAge ? 1000+cam.waveAge : cam.sword ? (cam.finalAge ? 400+cam.finalAge :
                     cam.cutFlash ? 300+(cam.cuts%2)*10+6-cam.cutFlash : 200+cam.swordAge%80) :
-                    cam.spinAge ? cam.spinAge : cam.dashStart>0 && level.time-cam.dashStart<18 ? 600+level.time-cam.dashStart : cam.leapAge ? -19-cam.leapAge : -cam.windAge;
+                    cam.gunTime ? (cam.frost ? cam.iceBurst ? 860+min(25,cam.iceBurst) : cam.iceRush ? 600+cam.iceRush%6 : 700+(cam.fireCount ? min(95,cam.iceAge+8) : min(7,cam.gunTime)) : cam.lightning ? 950+(cam.fireCount ? min(43,cam.gunTime-cam.lastShot) : 14) : 900+min(9,cam.gunTime-cam.lastShot)) : cam.impactAge ? 800+cam.impactAge : cam.spinAge ? cam.spinAge : cam.dashing ? 600+(level.time-cam.dashStart)%6 : cam.dashImpact>0 && level.time-cam.dashImpact<12 ? 606+level.time-cam.dashImpact : cam.leapAge ? -19-cam.leapAge : cam.windAge>=19 ? -9 : -cam.windAge;
         }
         PPShader.SetEnabled("DFImpact",phase!=0);
         if(phase!=0) PPShader.SetUniform1i("DFImpact","uPhase",phase);
-        if(gamestate==GS_LEVEL && !multiplayer && level.time>=3 &&
-           players[consoleplayer].mo && players[consoleplayer].mo.health>0 &&
-           !CVar.FindCVar("df_tutorialseen").GetBool() && !Menu.GetCurrentMenu())
-            Menu.SetMenu("DFTutorial");
-        if(gamestate!=GS_DEMOSCREEN || opened) return;
+        if(gamestate==GS_LEVEL)
+        {
+            opened=false;
+            if(level.MapName ~== "DFTRAIN" && level.time<3 && Menu.GetCurrentMenu())
+                Menu.GetCurrentMenu().Close();
+        }
+        if(gamestate==GS_LEVEL && !CVar.FindCVar("df_practiced").GetBool())
+            CVar.FindCVar("df_practiced").SetBool(true);
+        if((gamestate!=GS_DEMOSCREEN && gamestate!=GS_TITLELEVEL) || opened) return;
         opened=true;
         if(!Menu.GetCurrentMenu()) Menu.SetMenu("MainMenu");
+    }
+}
+class DFBladeEcho : Actor
+{
+    Default
+    {
+        +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOCLIP +NOTIMEFREEZE
+        RenderStyle "Add"; Alpha .72;
+    }
+    override void Tick()
+    {
+        alpha*=.77;
+        Super.Tick();
+    }
+    States { Spawn: DMGH Q 7 Bright; Stop; }
+}
+class DFScarletArc : Actor
+{
+    Default
+    {
+        +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOCLIP +NOTIMEFREEZE
+        +FORCEXYBILLBOARD +ROLLSPRITE
+        RenderStyle "Add";
+    }
+    override void Tick()
+    {
+        scale*=(1.073);
+        alpha*=.81;
+        Super.Tick();
+    }
+    States { Spawn: DFRZ A 9 Bright; Stop; }
+}
+class DFWindMist : DFWaveLight
+{
+    Default { Alpha .48; +ROLLSPRITE }
+    override void Tick()
+    {
+        scale*=1.067;
+        alpha*=.83;
+        roll+=4.;
+        Super.Tick();
+    }
+    States { Spawn: DFWI A 12 Bright; Stop; }
+}
+class DFGlacier : DFWaveLight
+{
+    Default { RenderStyle "Translucent"; Alpha .86; }
+    States { Spawn: DFIC A 3 Bright; Stop; }
+}
+class DFShard : Actor
+{
+    Default
+    {
+        Radius 1; Height 2; Gravity .55;
+        +NOBLOCKMAP +NOCLIP +ROLLSPRITE +FORCEXYBILLBOARD
+    }
+    override void Tick()
+    {
+        Super.Tick();
+        roll+=17.;
+        if(pos.z<=floorz+1) { vel.xy*=.65; roll=75.; }
+    }
+    States {
+    Spawn:
+        DFIC BCD 3 Bright;
+        DFIC D 9 Bright;
+        DFIC DDDDDD 2 Bright A_FadeOut(.17);
+        Stop;
+    }
+}
+class DFFrostLock : Inventory
+{
+    Actor caster, shell;
+    int delay, remaining, bonus;
+    Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE }
+    override void OnDestroy()
+    {
+        if(shell) shell.Destroy();
+        Super.OnDestroy();
+    }
+    override void Tick()
+    {
+        Super.Tick();
+        Actor m=Owner;
+        if(!m || m.health<=0 || m.bFriendly || m.bInvulnerable || m.bDormant || !caster)
+        {
+            Destroy();
+            return;
+        }
+        if(Level.isFrozen())
+        {
+            if(shell) shell.tics=3;
+            return;
+        }
+        if(delay>0) { delay--; return; }
+        if(m.tics==1) m.tics=2;
+        m.vel.xy=(0,0);
+        if(m.bNoGravity) m.vel.z=0;
+        Vector3 center=m.pos+(0,0,m.height*.55);
+        if(!shell)
+        {
+            shell=Spawn("DFGlacier",center);
+            Actor ring=Spawn("DFWaveRing",center);
+            if(ring) ring.scale=(.16,.16);
+        }
+        if(shell)
+        {
+            Actor viewer=caster;
+            if(!multiplayer && players[0].camera) viewer=players[0].camera;
+            // Put the translucent front face ahead of the voxel's depth buffer.
+            Vector2 front=AngleToVector(m.AngleTo(viewer),min(m.radius*1.22,m.Distance2D(viewer)*.45));
+            shell.SetOrigin(center+(front,0),false);
+            if(remaining%3==0)
+            {
+                FSpawnParticleParams fx;
+                fx.flags=SPF_FULLBRIGHT;
+                fx.style=STYLE_Add;
+                fx.pos=center+(AngleToVector(remaining*137.,m.radius*1.18),-m.height*.33);
+                fx.vel=(0,0,2.4);
+                fx.lifetime=18;
+                fx.size=7.;
+                fx.startalpha=1.;
+                fx.fadeoutstep=.052;
+                fx.color1=0x9afaff;
+                Level.SpawnParticle(fx);
+            }
+            shell.tics=3;
+            shell.scale=(max(38.,m.radius*3.1)/64.,max(72.,m.height*1.88)/88.);
+            shell.alpha=remaining<8 ? .78+.21*abs(sin(remaining*75.)) : .84;
+        }
+        if(--remaining>0) return;
+        if(shell) shell.Destroy();
+        m.A_StartSound("misc/icebreak",CHAN_BODY,0,.69);
+        Actor burst=Spawn("DFWaveOrb",center);
+        if(burst) burst.scale=(.65,.65);
+        for(int i=0;i<18;i++)
+        {
+            double yaw=i*137.5;
+            Actor shard=Spawn("DFShard",center+(AngleToVector(yaw,m.radius*.55),FRandom[DFIce](-.4,.4)*m.height));
+            if(!shard) continue;
+            double size=FRandom[DFIce](.1,.29);
+            shard.scale=(size,size);
+            shard.roll=yaw;
+            shard.vel=(AngleToVector(yaw,FRandom[DFIce](2.,8.)),FRandom[DFIce](-1.,9.));
+        }
+        // Damage can destroy this inventory and its owner synchronously.
+        Actor source=caster;
+        int total=140+bonus;
+        Destroy();
+        if(m && m.health>0) m.DamageMobj(source,source,total,'DFIce');
     }
 }
 class DFDashStun : Inventory
@@ -1726,7 +2559,7 @@ class DFDashStun : Inventory
         if(!victim.FindInventory("DFDashStun")) victim.GiveInventory("DFDashStun",1);
         let stun=DFDashStun(victim.FindInventory("DFDashStun"));
         if(!stun) return;
-        stun.remaining=70;
+        stun.remaining=DFElite.getElite(victim) ? 12 : 70;
         if(victim.tics==1) victim.tics=2;
     }
     override void Tick()

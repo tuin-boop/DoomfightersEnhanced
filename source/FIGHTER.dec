@@ -871,7 +871,8 @@ ACTOR DoomguyWeapon : Weapon replaces Fist {
         DMGS BCD 1 A_Recoil(-8)
         Goto DFImpact
     DFAimedDash:
-        DMGS BBCCDD 1 ACS_NamedExecuteWithResult("DFDash",1)
+        DMGS B 1
+        TNT1 A 0 A_JumpIf(CallACS("DFDash",1)==0,"DFAimedDash")
         TNT1 A 0 ACS_NamedExecuteWithResult("DFDash",2)
         Goto DFImpactRecover
     DFImpact:

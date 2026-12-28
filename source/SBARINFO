@@ -13,7 +13,7 @@ StatusBar FullScreen, FullScreenOffsets, forcescaled {
             DrawBar "CRCBAR02", "CRCBAR01", CrucibleResistance, Horizontal,70, 34;
         } Else {
         DrawBar "DFWPN", "DFOFF", DFPower, Horizontal, interpolate(15), 100, 38;
-        InInventory DFChoice, 8 { DrawString SMALLFONT, LightBlue, "BFG", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 7 { DrawString SMALLFONT, LightBlue, "Plasma", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 6 { DrawString SMALLFONT, LightBlue, "Rocket", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 5 { DrawString SMALLFONT, LightBlue, "Chain", 74, 38, 0, alignment(center); } Else { DrawString SMALLFONT, Grey, "Gun", 74, 38, 0, alignment(center); } } } }
+        InInventory DFChoice, 7 { DrawString SMALLFONT, Cyan, "ICE", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 6 { DrawString SMALLFONT, LightBlue, "BOLT", 74, 38, 0, alignment(center); } Else { InInventory DFChoice, 1 { DrawString SMALLFONT, Orange, "FIRE", 74, 38, 0, alignment(center); } Else { DrawString SMALLFONT, Grey, "Skill", 74, 38, 0, alignment(center); } } }
         }
 		InInventory TargetIsZombieman {
 			DrawImage "DFTARGET", -180, 8;
@@ -207,7 +207,7 @@ StatusBar normal, forcescaled {
         Else {
         DrawBar "DCWPN", "DCOFF", DFPower, Horizontal, interpolate(15), 85, 183;
 
-        InInventory DFChoice, 8 { DrawString CONSOLEFONT, LightBlue, "BFG", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 7 { DrawString CONSOLEFONT, LightBlue, "PLASMA", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 6 { DrawString CONSOLEFONT, LightBlue, "ROCKET", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 5 { DrawString CONSOLEFONT, LightBlue, "CHAIN", 108, 173, 0, alignment(center); } Else { DrawString CONSOLEFONT, Grey, "Weapon", 108, 173, 0, alignment(center); } } } }
+        InInventory DFChoice, 7 { DrawString CONSOLEFONT, Cyan, "ICE", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 6 { DrawString CONSOLEFONT, LightBlue, "BOLT", 108, 173, 0, alignment(center); } Else { InInventory DFChoice, 1 { DrawString CONSOLEFONT, Orange, "FIRE", 108, 173, 0, alignment(center); } Else { DrawString CONSOLEFONT, Grey, "Skill", 108, 173, 0, alignment(center); } } }
 
         }
 		DrawMugshot 5, 143, 168;

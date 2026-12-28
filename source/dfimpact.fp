@@ -49,6 +49,86 @@ void main()
         FragColor=vec4(clamp(col,0.,1.),1.);
         return;
     }
+    if(t>=950.)
+    {
+        float age=t-950.;
+        float pulse=exp(-age*.125);
+        float edge=smoothstep(.43,1.15,r);
+        vec3 col=texture(InputTexture,uv-v*.009*pulse*edge).rgb;
+        float a=atan(q.y,q.x);
+        float branch=a*2.7+.058*sin(21.*r)+.027*sin(81.*r+floor(age/3.));
+        float wire=abs(fract(branch+.28)-.5);
+        float flare=(.4*exp(-wire*31.)+.9*exp(-wire*222.))*edge;
+        float ink=strokes(q,r,147.,floor(age/4.));
+        col=mix(col,col*vec3(.47,.52,.9),edge*.48*pulse);
+        col+=vec3(.29,.54,1.)*ink*(.19+.45*pulse);
+        col+=vec3(.53,.87,1.)*flare*(.2+.92*pulse);
+        FragColor=vec4(clamp(col,0.,1.),1.);
+        return;
+    }
+    if(t>=900.)
+    {
+        float age=t-900.;
+        float beat=exp(-age*.56);
+        float heat=smoothstep(.35,1.12,r);
+        vec2 warp=vec2(sin(v.y*48.+age*1.3+v.x*9.),cos(v.x*33.-age));
+        vec3 col=texture(InputTexture,clamp(uv+heat*(.0018*warp-.009*beat*v),.001,.999)).rgb;
+        float speed=strokes(q,r,112.,floor(age/2.));
+        float ember=strokes(q,r,67.,14.+floor(age/2.));
+        col+=vec3(1.,.22,.025)*(.42*speed+.09*heat)*(.63+.55*beat);
+        col+=vec3(1.,.76,.25)*ember*.56*beat;
+        FragColor=vec4(clamp(col,0.,1.),1.);
+        return;
+    }
+    if(t>=860.)
+    {
+        float age=t-860.;
+        float wave=exp(-abs(length(q)-age*.129)*18.);
+        float fade=1.-smoothstep(6.,21.,age);
+        float lines=strokes(q,r,162.,floor(age/3.));
+        vec3 col=texture(InputTexture,uv-v*(.026*wave+.008*fade)).rgb;
+        vec3 flame=mix(vec3(.24,.86,1.),vec3(1.,.32,.035),smoothstep(.0,6.,age));
+        col+=flame*(wave+lines*fade*.91+.22*exp(-age*.16));
+        FragColor=vec4(clamp(col,0.,1.),1.);
+        return;
+    }
+    if(t>=800.)
+    {
+        float age=t-800.;
+        float wave=exp(-abs(length(q-vec2(0.,.20))-age*.115)*23.);
+        float fade=1.-smoothstep(8.,29.,age);
+        float surge=1.-smoothstep(1.,7.,age);
+        vec3 col=texture(InputTexture,uv-v*(.019*wave+.012*surge)).rgb;
+        float lum=dot(col,vec3(.299,.587,.114));
+        col=mix(col,mix(vec3(.01,.05,.16),vec3(.7,.95,1.),smoothstep(.19,.39,lum)),surge*.65);
+        col+=vec3(.25,.78,1.)*(wave*.92+surge*.18+strokes(q,r,148.,floor(age/2.))*fade);
+        FragColor=vec4(clamp(col,0.,1.),1.);
+        return;
+    }
+    if(t>=700.)
+    {
+        float age=t-700.;
+        float frost=smoothstep(0.,17.,age)*(1.-smoothstep(66.,95.,age));
+        float gale=smoothstep(4.,15.,age)*(1.-smoothstep(28.,49.,age));
+        float burst=exp(-abs(age-67.)*.22);
+        float edge=smoothstep(.43,1.34,r);
+        float angle=atan(q.y,q.x);
+        float cut=abs(fract(angle*2.7+.05*sin(25.*r)+.08*sin(9.*r))-.5);
+        float veins=(exp(-cut*110.)+.23*exp(-cut*22.))*edge;
+        float shard=strokes(q,r,74.,13.);
+        vec3 col=texture(InputTexture,uv-v*.018*burst+vec2(.004,-.002)*shard*frost).rgb;
+        float stream=sin(v.y*14.+age*.42+sin(v.x*5.-age*.4)*.7);
+        float lane=floor((v.y+.06*stream)*97.);
+        float gust=pow(max(0.,sin(q.x*4.+age*.61+hashStroke(lane)*16.)),6.);
+        float flake=step(.88,hashStroke(lane))*gust;
+        col=mix(col,vec3(.04,.31,.64),gale*(.21+edge*.35));
+        col+=vec3(.16,.68,1.)*gale*(.13+.14*stream+.75*flake);
+        col=mix(col,vec3(.34,.67,.95),edge*frost*.46);
+        col+=vec3(.42,.89,1.)*(veins+.54*shard)*frost;
+        col+=vec3(.54,.89,1.)*burst*(.34+strokes(q,r,163.,floor(age/3.)));
+        FragColor=vec4(clamp(col,0.,1.),1.);
+        return;
+    }
     if(t>=600.)
     {
         float age=t-600.;
@@ -63,7 +143,11 @@ void main()
         }
         float lines=strokes(q,r,114.,floor(age/2.));
         vec3 gold=mix(vec3(1.,.36,.018),vec3(1.,.94,.55),impact);
-        col+=gold*(strength*lines*.88+ring*.82+.19*impact);
+        float rip=exp(-abs(length(q)-(age-6.)*.23)*18.)*step(6.,age);
+        float sparks=strokes(q,r,63.,floor(age*.5));
+        col+=gold*(strength*lines+ring*.92+.28*impact);
+        col+=vec3(1.,.51,.055)*(rip*.66+.7*sparks*strength);
+        col=mix(col,vec3(1.,.77,.34),impact*.23*smoothstep(.15,1.1,r));
         FragColor=vec4(clamp(col,0.,1.),1.);
         return;
     }
@@ -73,19 +157,47 @@ void main()
         bool hit=t>=300.;
         float age=last ? t-401. : mod(t,10.);
         float slope=(!last && t>=310.) ? -.43 : .43;
-        float fade=last ? 1.-smoothstep(10.,22.,age) : 1.;
-        float flash=hit ? 1.-smoothstep(0.,last ? 7. : 3.,age) : 0.;
-        float lines=strokes(q,r,147.,floor(t/2.));
-        vec3 col=texture(InputTexture,uv-v*.012*flash).rgb;
+        float fade=last ? 1.-smoothstep(15.,27.,age) : 1.;
+        float flash=hit ? 1.-smoothstep(0.,last ? 8. : 3.,age) : 0.;
+        float ink=strokes(q,r,162.,floor(t/2.));
+        float shock=last ? exp(-abs(length(q)-max(age-7.,0.)*.144)*29.)*step(7.,age) : 0.;
+        float side=sign(q.y-slope*q.x);
+        vec2 sampleUV=uv-v*(.012*flash+.019*shock);
+        sampleUV.x+=side*flash*.012;
+        vec3 col=texture(InputTexture,sampleUV).rgb;
         float value=dot(col,vec3(.299,.587,.114));
-        col=mix(col,vec3(value*.66,value*.17,value*.21),fade*.56*smoothstep(.35,1.2,r));
-        if(last) col=mix(col,mix(vec3(.045,.004,.012),vec3(1.,.29,.21),smoothstep(.22,.48,value)),flash*.68);
-        col+=vec3(.96,.017,.041)*lines*fade*(hit ? .76 : .49);
+        col=mix(col,vec3(value*.62,value*.12,value*.15),fade*.65*smoothstep(.35,1.2,r));
+        if(!hit)
+        {
+            // Directional smear stays on the outer edge, away from the fighter.
+            vec3 trail=vec3(0.);
+            for(int j=1;j<=4;j++) trail+=texture(InputTexture,uv-v*.014*float(j)).rgb;
+            col=mix(col,trail*.25,.56*smoothstep(.32,1.04,r));
+            col.r+=.14*smoothstep(.59,1.34,r);
+        }
+        if(last)
+        {
+            float grain=hashStroke(floor(uv.x*res.x)+floor(uv.y*res.y)*63.);
+            float hatch=step(.73,fract((uv.x*res.x+uv.y*res.y*1.6)/5.));
+            float tone=smoothstep(.33,.51,value+.026*grain);
+            vec3 paper=mix(vec3(.016,.004,.021),vec3(.91,.85,.77),tone);
+            paper*=1.-.33*hatch*(1.-smoothstep(.19,.47,value));
+            col=mix(col,paper,.87*(1.-smoothstep(2.,6.,age)));
+            float rays=strokes(q,r,87.,21.);
+            col*=1.-fade*.49*rays;
+            col+=vec3(1.,.04,.09)*shock*.83;
+        }
+        col+=vec3(.96,.017,.041)*ink*fade*(hit ? .76 : .49);
         if(hit)
         {
-            float strength=1.-smoothstep(1.,last ? 12. : 5.,age);
+            float strength=1.-smoothstep(1.,last ? 10. : 5.,age);
             col+=bladeStroke(q,slope,age)*strength;
-            if(last) col+=bladeStroke(vec2(-q.x,q.y),slope,age-2.)*smoothstep(.5,2.,age)*strength;
+            if(last)
+            {
+                col+=bladeStroke(vec2(-q.x,q.y),.65,age-4.)*step(4.,age)*(1.-smoothstep(5.,14.,age));
+                col+=bladeStroke(q,.06,age-8.)*step(8.,age)*(1.-smoothstep(9.,16.,age));
+                col+=vec3(1.,.41,.28)*exp(-length(q)*5.)*exp(-abs(age-8.)*.39);
+            }
         }
         FragColor=vec4(clamp(col,0.,1.),1.);
         return;

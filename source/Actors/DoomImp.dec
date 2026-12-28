@@ -34,11 +34,14 @@ ACTOR NewDoomImp : DoomImp replaces DoomImp {
 		Loop
 	Melee:
 	Missile:
+        TNT1 A 0 A_Jump(128,"DFWaitAttack")
 		TROO EF 8 A_FaceTarget
-		TNT1 A 0 A_Jump(128,"See")
 		TROO G 6 A_CustomMissile("NewImpBall", 48, 0, 0)
 		Goto See
-	DFCaught:
+    DFWaitAttack:
+        TROO A 16 A_FaceTarget
+        Goto See
+    DFCaught:
         TNT1 A 0 A_Stop
         TNT1 A 0 A_PlaySound("GuardLight")
         TNT1 A 0 A_JumpIfInventory("DFThrowReady",1,"DFCaughtThrow",AAPTR_TARGET)

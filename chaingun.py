@@ -334,7 +334,7 @@ def meters(pkg):
         return (26,36,23,255)
     panel('DFRIM',34,34,face)
     for prefix,w,h in [('DF',75,6),('DC',46,3)]:
-        for tag,col in [('OFF',(55,51,48)),('WPN',(44,183,231))]:
+        for tag,col in [('OFF',(55,51,48)),('WPN',(255,117,24))]:
             def pixel(x,y):
                 light=(1.25,1.08,.96,.80,.62)[int(y*4/(h-1))]
                 if (x+1)%5==0 and x<w-1:light*=.65
@@ -368,35 +368,8 @@ def effect_sprite(size,vox,palette,scale):
     return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',P('>IIBBBBB',width,width,8,6,0,0,0))+
             chunk(b'grAb',P('>ii',width//2,width//2))+chunk(b'IDAT',zlib.compress(data))+chunk(b'IEND',b''))
 
-def nova(base,out):
-    """Three native KVX frames: hot core, expanding shell and cooling fragments."""
-    import random
+def chain_links(out):
     definitions=''
-    for phase,letter in enumerate('ABC'):
-        rng=random.Random(72)
-        vox={}
-        size=41
-        for i in range(90):
-            a=i*2.399963
-            z=(i+.5)/45-1
-            r=math.sqrt(1-z*z)
-            d=(r*math.cos(a),r*math.sin(a),z)
-            dist=(4,10,16)[phase]*rng.uniform(.63,1.15)
-            radius=rng.uniform(1.4,3.8)*(1,1.03,.47)[phase]
-            center=[round(20+v*dist) for v in d]
-            for x in range(-3,4):
-                for y in range(-3,4):
-                    for h in range(-3,4):
-                        k=math.sqrt(x*x+y*y+h*h)
-                        if k>radius:continue
-                        key=tuple(c+v for c,v in zip(center,(x,y,h)))
-                        vox[key]=min(4,1+phase+int(k/radius*1.6)+int(dist>11))
-        data=kvx_data(size,vox)
-        palette=bytes([0,0,0,60,63,46,36,63,14,9,59,6,2,38,12]).ljust(768,b'\0')
-        name='DFVX'+letter
-        out.writestr('voxels/'+name+'.kvx',P('<I',len(data))+data+palette)
-        out.writestr('Sprites/'+name+'0',effect_sprite(size,vox,palette,1.55))
-        definitions+=f'{name} = "{name}" {{ Scale = 1.55 }}\n'
     # Alternate the link planes and bake five inclinations for ledge pulls.
     palette=bytes([0,0,0, 9,10,13, 23,25,30, 33,37,41, 47,52,56, 63,29,4, 63,54,18]).ljust(768,b'\0')
     for frame,letter in enumerate("ABCDEFGHIJ"):
@@ -494,3 +467,4 @@ def hurricane(pkg, sky=False):
                 color={128:(18,66,201,220),255:(47,162,255,255) if color[1]==65 else (112,242,255,255) if color[1]==173 else (249,255,255,255)}[color[0]]
             raw.extend(color)
     pkg.writestr('Sprites/DFSKA0.png' if sky else 'Sprites/DFHKA0.png',b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',P('>IIBBBBB',n,n,8,6,0,0,0))+chunk(b'grAb',P('>ii',128,128))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))
+

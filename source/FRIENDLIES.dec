@@ -51,7 +51,7 @@ ACTOR BindedMarine : SwitchableDecoration replaces BlurSphere {
 		Stop
 	}
 }
-ACTOR FriendlyMarine {
+ACTOR FriendlyMarine : DFMarinePawn {
 	Scale 0.9
 	Health 100
 	Radius 16
@@ -110,88 +110,16 @@ ACTOR FriendlyMarine {
     DFHook:
         DMG3 QRSTUVWX 1
         Goto See
-    DFDraw1:
-        DFPI ABCD 1
-    DFHold1:
-        DFPI H -1
+    DFEmberWind:
+        DMG3 AB 3
+        DMG3 C -1
         Stop
-    DFFire1:
-        DFPI EFG 1
-        Goto DFHold1
-    DFLower1:
-        DFPI IJKL 1
-        Goto UnnarmedSpawn
-    DFDraw2:
-        DFSA ABCD 1
-    DFFire2:
-        DFSA EFGH 1
-        Goto DFFire2
-    DFLower2:
-        DFSA IJKL 1
-        Goto UnnarmedSpawn
-    DFDraw3:
-        DFSG ABCD 1
-    DFHold3:
-        DFSG H -1
-        Stop
-    DFFire3:
-        DFSG EFG 2
-        Goto DFHold3
-    DFLower3:
-        DFSG IJKL 1
-        Goto UnnarmedSpawn
-    DFDraw4:
-        DFSS ABCD 1
-    DFHold4:
-        DFSS H -1
-        Stop
-    DFFire4:
-        DFSS EFG 2
-        Goto DFHold4
-    DFLower4:
-        DFSS IJKL 1
-        Goto UnnarmedSpawn
-    DFDraw5:
-        DFGN ABCD 1
-    DFFire5:
-        DFGN EFGHIJKLMNOP 1
-        Goto DFFire5
-    DFLower5:
-        DFGN QRST 1
-        Goto UnnarmedSpawn
-    DFDraw6:
-        DFRL ABCD 1
-    DFHold6:
-        DFRL H -1
-        Stop
-    DFFire6:
-        DFRL EFG 2
-        Goto DFHold6
-    DFLower6:
-        DFRL IJKL 1
-        Goto UnnarmedSpawn
-    DFDraw7:
-        DFPL ABCD 1
-    DFHold7:
-        DFPL H -1
-        Stop
-    DFFire7:
-        DFPL EFG 1
-        Goto DFHold7
-    DFLower7:
-        DFPL IJKL 1
-        Goto UnnarmedSpawn
-    DFDraw8:
-        DFBG ABCD 1
-    DFHold8:
-        DFBG H -1
-        Stop
-    DFFire8:
-        DFBG EFG 2
-        Goto DFHold8
-    DFLower8:
-        DFBG IJKL 1
-        Goto UnnarmedSpawn
+    DFEmberLeft:
+        DMG3 EFGDC 1
+        Goto DFEmberWind
+    DFEmberRight:
+        DMG3 UVWTS 1
+        Goto DFEmberWind
     DFSwordRun:
         DMGH QSUWY 1
         Loop

@@ -1,4 +1,34 @@
     int liveEnemies, squadCap;
+    Array<Actor> waitingElites;
+    int seenByKind[5], promotedByKind[5];
+    Actor eliteRoster[40];
+    void assignElites()
+    {
+        if(!waitingElites.Size()) return;
+        Array<Actor> wave;
+        for(int id=1;id<=4;id++)
+        {
+            wave.Clear();
+            if(promotedByKind[id]>=8) continue;
+            for(int j=0;j<waitingElites.Size();j++)
+            {
+                Actor m=waitingElites[j];
+                if(m && m.health>0 && !m.bFriendly && DFElite.speciesID(m)==id) wave.Push(m);
+            }
+            int n=wave.Size();
+            seenByKind[id]+=n;
+            int slots=min(n,min(8,2+seenByKind[id]/10)-promotedByKind[id]);
+            // Spread promotions across this species' spawn order within the wave.
+            for(int i=0;i<slots;i++)
+            {
+                Actor pick=wave[(2*i+1)*n/(2*slots)];
+                DFElite.attach(pick);
+                eliteRoster[id*8+promotedByKind[id]]=pick;
+                promotedByKind[id]++;
+            }
+        }
+        waitingElites.Clear();
+    }
     void scaleFighter(Actor p)
     {
         if(!p || p.health<=0) return;
@@ -21,6 +51,16 @@
         liveEnemies=max(0,liveEnemies-1);
         Actor killer=e.DamageSource;
         if(!killer) killer=e.Thing.target;
+        if(DFElite.getElite(e.Thing) && killer && (killer.player || DFMarinePawn(killer)))
+        {
+            Actor lead=killer;
+            if(!killer.player) lead=players[0].mo;
+            if(lead && lead.player && lead.health>0 && lead.Distance3D(e.Thing)<650 && lead.CheckSight(e.Thing))
+            {
+                let view=DFEView(lead.player.camera);
+                if(view && !view.killBeat) view.killBeat=17;
+            }
+        }
         if(!killer || !killer.player) return;
         DFEView cam=DFEView(killer.player.camera);
         if(cam && cam.spinReady>level.time)
@@ -28,7 +68,14 @@
     }
     override void WorldThingRevived(WorldEvent e)
     {
-        if(enemyKind(e.Thing)) liveEnemies++;
+        if(enemyKind(e.Thing))
+        {
+            liveEnemies++;
+            // Resurrection preserves the original selection without spending another slot.
+            int id=DFElite.speciesID(e.Thing);
+            if(id) for(int i=0;i<promotedByKind[id];i++)
+                if(eliteRoster[id*8+i]==e.Thing) { DFElite.attach(e.Thing); break; }
+        }
     }
     override void WorldThingDestroyed(WorldEvent e)
     {
@@ -36,6 +83,9 @@
     }
     override void WorldTick()
     {
+        if(gamestate==GS_TITLELEVEL) return;
+        if(IsTraining()) practiceTick();
+        assignElites();
         // Events cover waves and deaths. Occasionally reconcile changes in allegiance.
         if(level.time==1 || (level.time>1 && level.time%350==0))
         {
